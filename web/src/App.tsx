@@ -34,8 +34,7 @@ function VersionBanner({ server }: { server: string }) {
   if (server === __APP_VERSION__) return null;
   return (
     <div className="mb-5 rounded-lg border border-tight/40 bg-tight-soft px-4 py-3 text-[13.5px] text-tight">
-      The page is KaggleUI {__APP_VERSION__} but the server is still {server}. In the notebook, re-run the KaggleUI cell. It
-      restarts the server.
+      当前页面是 KaggleUI {__APP_VERSION__}，但服务端仍是 {server}。请在 Notebook 中重新运行 KaggleUI 单元格，它会重启服务端。
     </div>
   );
 }
@@ -43,7 +42,7 @@ function VersionBanner({ server }: { server: string }) {
 function AdminApp() {
   const { overview, error, refresh } = useLive();
   const loc = useLocation();
-  if (!overview) return error ? <div className="mx-auto max-w-lg p-10"><Empty title="Connection interrupted">{error.message}<Button className="mt-4" onClick={refresh}>Reconnect</Button></Empty></div> : <Loading />;
+  if (!overview) return error ? <div className="mx-auto max-w-lg p-10"><Empty title="连接中断">{error.message}<Button className="mt-4" onClick={refresh}>重新连接</Button></Empty></div> : <Loading />;
   return (
     <Shell>
       <VersionBanner server={overview.version} />
@@ -75,7 +74,7 @@ function GuestStudio() {
     <div className="min-h-screen">
       <header className="flex items-center justify-between border-b border-line px-4 py-3 sm:px-6">
         <Brand small />
-        <button onClick={toggle} className="rounded-md p-2 text-fg-2 hover:bg-panel-2" aria-label="Toggle theme">
+        <button onClick={toggle} className="rounded-md p-2 text-fg-2 hover:bg-panel-2" aria-label="切换主题">
           {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
         </button>
       </header>
@@ -94,11 +93,11 @@ function GuestStudio() {
 export default function App() {
   const session = useQuery({ queryKey: ["session"], queryFn: api.session, retry: 1 });
   if (session.isLoading) return <Loading />;
-  if (session.error) return <div className="mx-auto max-w-lg px-6 py-24"><Empty title="Can't reach KaggleUI">The server may be restarting, or the notebook session may have ended.<p className="mt-2 break-words text-worst">{session.error.message}</p><Button className="mt-5" onClick={() => session.refetch()}>Try again</Button></Empty></div>;
+  if (session.error) return <div className="mx-auto max-w-lg px-6 py-24"><Empty title="无法连接 KaggleUI">服务端可能正在重启，或者 Notebook 会话已结束。<p className="mt-2 break-words text-worst">{session.error.message}</p><Button className="mt-5" onClick={() => session.refetch()}>重试</Button></Empty></div>;
   const s = session.data;
   const path = location.pathname;
 
-  if (s?.compatibility?.blocked && !s.admin && path !== "/host") return <div className="mx-auto max-w-lg p-10"><Empty title="This server needs an update">{s.compatibility.message}<p className="mt-3">Ask the host to update KaggleUI.</p><a href="/host" className="mt-4 inline-block underline">Host sign-in</a></Empty></div>;
+  if (s?.compatibility?.blocked && !s.admin && path !== "/host") return <div className="mx-auto max-w-lg p-10"><Empty title="此服务端需要更新">{s.compatibility.message}<p className="mt-3">请联系主机更新 KaggleUI。</p><a href="/host" className="mt-4 inline-block underline">主机登录</a></Empty></div>;
 
   if (s?.admin) {
     return (

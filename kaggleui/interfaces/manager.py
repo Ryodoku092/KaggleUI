@@ -144,7 +144,7 @@ class InterfaceManager:
                               env=env, log_path=ctx.paths.logs / f"{dep.id}-openwebui.log",
                               on_line=lambda line: ctx.log(f"[open-webui] {line}"))
         dep.processes.append(proc)
-        dep.interface["message"] = "Starting Open WebUI (first start takes a few minutes)"
+        dep.interface["message"] = "正在启动 Open WebUI（首次启动需要几分钟）"
         await proc.start()
         await self._wait_http(f"http://127.0.0.1:{port}/health", proc, "Open WebUI")
         dep.interface["url"] = await self._serve_proxy(dep, port, "Open WebUI")
@@ -154,7 +154,7 @@ class InterfaceManager:
     async def _comfyui(self, dep: Deployment, ctx: EngineContext) -> None:
         src = ctx.paths.envs / "src" / "ComfyUI"
         if not (src / "main.py").exists():
-            ctx.progress("installing", None, "Cloning ComfyUI")
+            ctx.progress("installing", None, "正在克隆 ComfyUI")
             rc = await run_cmd(["git", "clone", "--depth", "1", "https://github.com/comfyanonymous/ComfyUI", str(src)],
                                on_line=ctx.log)
             if rc != 0:
@@ -191,7 +191,7 @@ class InterfaceManager:
                               on_line=lambda line: ctx.log(f"[comfyui] {line}"))
         proc.cwd = str(src)
         dep.processes.append(proc)
-        ctx.progress("loading", None, "Starting ComfyUI")
+        ctx.progress("loading", None, "正在启动 ComfyUI")
         await proc.start()
         await self._wait_http(f"http://127.0.0.1:{port}/", proc, "ComfyUI", timeout=600)
         dep.interface["url"] = await self._serve_proxy(dep, port, "ComfyUI")

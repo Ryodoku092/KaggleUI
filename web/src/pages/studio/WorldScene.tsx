@@ -40,7 +40,7 @@ export default function WorldSceneStudio({ model }: { model: StudioModel }) {
           return await (await gateway.get(`/v1/worlds/${job.id}`)).json() as Job;
         }));
         if (alive) { setJobs(current); setConnectionError(""); }
-      } catch (error) { if (alive) setConnectionError(error instanceof Error ? error.message : "Couldn't refresh generation progress"); }
+      } catch (error) { if (alive) setConnectionError(error instanceof Error ? error.message : "无法刷新生成进度"); }
       if (alive) poll.current = window.setTimeout(update, 1500);
     };
     void update();
@@ -72,45 +72,45 @@ export default function WorldSceneStudio({ model }: { model: StudioModel }) {
           seed: seed ? Number(seed) : 42, scene_class: sceneClass, labels_fg1: labels1, labels_fg2: labels2,
           vlm_url: vlm, vlm_model: vlmModel, vlm_key: vlmKey || undefined };
         const job = await (await gateway.post("/v1/worlds", body)).json() as Job;
-        setJobs(old => [job, ...old]); toast("World generation started");
-      } catch (err) { toast(err instanceof Error ? err.message : "Generation failed", "error"); }
+        setJobs(old => [job, ...old]); toast("已开始生成世界");
+      } catch (err) { toast(err instanceof Error ? err.message : "生成失败", "error"); }
       finally { setBusy(false); }
     }}>
-      <div><h2 className="text-[17px] font-semibold">Build a 3D world</h2><p className="mt-1 text-[12px] text-fg-3">Generates a panorama and a downloadable 3D scene. These pipelines can take a long time.</p></div>
-      <Segmented<InputMode> value={mode} onChange={setMode} options={[{value:"text",label:"Text"},{value:"image",label:"Image"},{value:"panorama",label:"Panorama"}]} />
-      <Field label={mode === "text" ? "Describe your world" : "Scene description (optional)"}><Textarea rows={4} value={prompt} onChange={e => setPrompt(e.target.value)} placeholder="A quiet coastal village with narrow streets, stone houses and a bright blue sea…" /></Field>
-      {mode !== "text" && <ImagePick file={file} onFile={setFile} label={mode === "panorama" ? "360° equirectangular panorama" : "Starting image"} />}
-      <Field label="Seed"><Input value={seed} onChange={e => setSeed(e.target.value.replace(/\D/g,""))} placeholder="42" /></Field>
+      <div><h2 className="text-[17px] font-semibold">构建 3D 世界</h2><p className="mt-1 text-[12px] text-fg-3">生成全景图和可下载的 3D 场景；这类流程可能需要较长时间。</p></div>
+      <Segmented<InputMode> value={mode} onChange={setMode} options={[{value:"text",label:"文本"},{value:"image",label:"图片"},{value:"panorama",label:"全景图"}]} />
+      <Field label={mode === "text" ? "描述你的世界" : "场景描述（可选）"}><Textarea rows={4} value={prompt} onChange={e => setPrompt(e.target.value)} placeholder="宁静的海边村庄，狭窄的小巷、石头房子和湛蓝的大海…" /></Field>
+      {mode !== "text" && <ImagePick file={file} onFile={setFile} label={mode === "panorama" ? "360° 等距柱状全景图" : "起始图片"} />}
+      <Field label="随机种子"><Input value={seed} onChange={e => setSeed(e.target.value.replace(/\D/g,""))} placeholder="42" /></Field>
       {!model.needs_vlm && <>
-        <Field label="Scene type"><Select value={sceneClass} onChange={e => setSceneClass(e.target.value)}><option value="outdoor">Outdoor</option><option value="indoor">Indoor</option></Select></Field>
-        <Field label="Foreground layer 1 (optional)" hint="Object names separated by commas"><Input value={labels1} onChange={e => setLabels1(e.target.value)} placeholder="stones, flowers" /></Field>
-        <Field label="Foreground layer 2 (optional)"><Input value={labels2} onChange={e => setLabels2(e.target.value)} placeholder="trees, buildings" /></Field>
+        <Field label="场景类型"><Select value={sceneClass} onChange={e => setSceneClass(e.target.value)}><option value="outdoor">室外</option><option value="indoor">室内</option></Select></Field>
+        <Field label="前景图层 1（可选）" hint="多个物体名称用英文逗号分隔"><Input value={labels1} onChange={e => setLabels1(e.target.value)} placeholder="stones, flowers" /></Field>
+        <Field label="前景图层 2（可选）"><Input value={labels2} onChange={e => setLabels2(e.target.value)} placeholder="trees, buildings" /></Field>
       </>}
       {model.needs_vlm && <div className="space-y-3 border-t border-line pt-4">
-        <p className="text-[12px] text-fg-2">HY-World 2.0 uses a vision-language server to plan routes and describe views. Provide a server that supports image inputs.</p>
-        <Field label="Vision-language API URL"><Input type="url" required value={vlm} onChange={e => setVlm(e.target.value)} placeholder="http://server:8000/v1" /></Field>
-        <Field label="Vision-language model"><Input required value={vlmModel} onChange={e => setVlmModel(e.target.value)} /></Field>
-        <Field label="API key (optional)"><Input type="password" value={vlmKey} onChange={e => setVlmKey(e.target.value)} autoComplete="off" /></Field>
+        <p className="text-[12px] text-fg-2">HY-World 2.0 使用视觉语言服务来规划路线并描述视角，请提供一个支持图像输入的服务器。</p>
+        <Field label="视觉语言 API 地址"><Input type="url" required value={vlm} onChange={e => setVlm(e.target.value)} placeholder="http://server:8000/v1" /></Field>
+        <Field label="视觉语言模型"><Input required value={vlmModel} onChange={e => setVlmModel(e.target.value)} /></Field>
+        <Field label="API Key（可选）"><Input type="password" value={vlmKey} onChange={e => setVlmKey(e.target.value)} autoComplete="off" /></Field>
       </div>}
-      <Button type="submit" variant="primary" className="w-full" busy={busy || !!active} disabled={mode === "text" ? !prompt.trim() : !file}>Generate world</Button>
+      <Button type="submit" variant="primary" className="w-full" busy={busy || !!active} disabled={mode === "text" ? !prompt.trim() : !file}>生成世界</Button>
       {active && <JobProgress job={{ progress: active.progress / 100, message: active.message || active.status }} />}
-      {connectionError && <p role="alert" className="text-[12px] text-tight">{connectionError} · retrying…</p>}
+      {connectionError && <p role="alert" className="text-[12px] text-tight">{connectionError} · 正在重试…</p>}
       {jobs.find(job => job.status === "failed") && <p className="break-words text-[12px] text-worst" role="alert">{jobs.find(job => job.status === "failed")?.error}</p>}
     </form>
     <div className="panel min-w-0 space-y-4 p-5">
-      {!selected ? <div className="grid min-h-[440px] place-items-center text-center text-[13px] text-fg-3">Your generated world and its downloads will appear here.</div> : <>
+      {!selected ? <div className="grid min-h-[440px] place-items-center text-center text-[13px] text-fg-3">生成的世界及其下载文件会显示在这里。</div> : <>
         <div className="flex flex-wrap items-center gap-3">
-          <Select aria-label="Generated world" value={selected} onChange={e => setSelected(e.target.value)} className="min-w-0 flex-1">{jobs.filter(job => job.status === "completed").map(job => <option key={job.id} value={job.id}>{job.prompt || job.id}</option>)}</Select>
-          <a className="text-[13px] font-medium text-signal hover:underline" href={`/_kui/api/studio/worlds/${selected}/content`} download>Download world ZIP</a>
+          <Select aria-label="已生成的世界" value={selected} onChange={e => setSelected(e.target.value)} className="min-w-0 flex-1">{jobs.filter(job => job.status === "completed").map(job => <option key={job.id} value={job.id}>{job.prompt || job.id}</option>)}</Select>
+          <a className="text-[13px] font-medium text-signal hover:underline" href={`/_kui/api/studio/worlds/${selected}/content`} download>下载世界 ZIP</a>
         </div>
-        <Select aria-label="Scene asset" value={asset} onChange={e => setAsset(e.target.value)}>
-          {assets.some(file => /mesh_layer\d+\.ply$/.test(file.path)) && <option value="layers">All 3D mesh layers</option>}
+        <Select aria-label="场景资源" value={asset} onChange={e => setAsset(e.target.value)}>
+          {assets.some(file => /mesh_layer\d+\.ply$/.test(file.path)) && <option value="layers">全部 3D 网格图层</option>}
           {assets.filter(file => file.kind !== "data").map(file => <option key={file.path} value={file.path}>{file.path} · {bytes(file.size)}</option>)}
         </Select>
         {picked?.kind === "video" ? <video src={worldAssetUrl(selected, picked.path)} controls className="w-full rounded-lg" /> :
-          picked?.kind === "image" && !picked.path.includes("panorama") ? <img src={worldAssetUrl(selected, picked.path)} alt="Generated scene output" className="max-h-[440px] w-full object-contain" /> :
+          picked?.kind === "image" && !picked.path.includes("panorama") ? <img src={worldAssetUrl(selected, picked.path)} alt="生成的场景输出" className="max-h-[440px] w-full object-contain" /> :
           viewer.length ? <WorldSceneViewer key={`${selected}:${asset}`} job={selected} assets={viewer} /> : null}
-        <details className="border-t border-line pt-3"><summary className="cursor-pointer text-[13px] text-fg-2">Exported files ({assets.length})</summary><div className="mt-3 max-h-48 space-y-1 overflow-auto">{assets.map(file => <a key={file.path} href={worldAssetUrl(selected,file.path)} download className="flex justify-between gap-3 break-all text-[12px] text-fg-2 hover:text-signal"><span>{file.path}</span><span className="shrink-0 text-fg-3">{bytes(file.size)}</span></a>)}</div></details>
+        <details className="border-t border-line pt-3"><summary className="cursor-pointer text-[13px] text-fg-2">导出的文件（{assets.length}）</summary><div className="mt-3 max-h-48 space-y-1 overflow-auto">{assets.map(file => <a key={file.path} href={worldAssetUrl(selected,file.path)} download className="flex justify-between gap-3 break-all text-[12px] text-fg-2 hover:text-signal"><span>{file.path}</span><span className="shrink-0 text-fg-3">{bytes(file.size)}</span></a>)}</div></details>
       </>}
     </div>
   </div>;

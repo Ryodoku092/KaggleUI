@@ -113,7 +113,7 @@ def run_job(recipe: dict, src: str, weights: str, outputs: str, payload: dict, r
               "iterations": max(1, math.ceil((frames - 57) / 40) + 1)}
     cmd = [str(part).format(**values) for part in recipe["command"]]
     print("KUI_WORLD_CMD " + " ".join(cmd), flush=True)
-    report(0.01, "Starting")
+    report(0.01, "正在启动")
     proc = subprocess.Popen(cmd, cwd=src, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
     tail: list[str] = []
     assert proc.stdout

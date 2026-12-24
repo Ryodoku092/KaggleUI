@@ -51,7 +51,7 @@ export function GpuMeter({ gpu, compact }: { gpu: Gpu; compact?: boolean }) {
             <span>HBM</span>
           ) : (
             <span>
-              {gpu.util ?? 0}% util{gpu.temp != null ? ` · ${gpu.temp}°C` : ""}
+              利用率 {gpu.util ?? 0}%{gpu.temp != null ? ` · ${gpu.temp}°C` : ""}
             </span>
           )}
         </div>
@@ -72,7 +72,7 @@ export function FitGauge({ fit, devices, className }: { fit: Fit; devices: Gpu[]
   if (!devices.length) {
     return (
       <div className={cx("font-mono text-[11px] text-fg-3", className)}>
-        {need ? `≈${bytes(need)} needed · no ${tpu ? "TPU" : "GPU"}` : `no ${tpu ? "TPU" : "GPU"}`}
+        {need ? `约需 ${bytes(need)} · 无 ${tpu ? "TPU" : "GPU"}` : `无 ${tpu ? "TPU" : "GPU"}`}
       </div>
     );
   }
@@ -116,28 +116,28 @@ export function FitGauge({ fit, devices, className }: { fit: Fit; devices: Gpu[]
           <div
             className="hatch h-full rounded-[3px] text-worst"
             style={{ width: `${(overflow / scale) * 100}%` }}
-            title={`${bytes(overflow)} more than the ${tpu ? "chips" : "GPUs"} hold`}
+            title={`超出 ${tpu ? "TPU 芯片" : "GPU"} 容量 ${bytes(overflow)}`}
           />
         )}
       </div>
       <div className="mt-1.5 flex items-baseline justify-between gap-2 font-mono text-[10.5px] text-fg-2">
-        <span>{need ? `≈${bytes(need)} ${unit}` : "size unknown"}</span>
+        <span>{need ? `约 ${bytes(need)} ${unit}` : "体积未知"}</span>
         <span className="truncate text-fg-3">
           {fit.placement === "split"
             ? tpu
-              ? `sharded · ${devices.length} chips`
-              : `split · ${devices.length} GPUs`
+              ? `分片 · ${devices.length} 个芯片`
+              : `拆分 · ${devices.length} 张 GPU`
             : fit.placement === "offload"
-              ? "CPU offload"
+              ? "CPU 卸载"
               : fit.placement === "cpu"
-                ? "CPU only"
+                ? "仅 CPU"
                 : fit.placement === "single"
                   ? tpu
-                    ? "1 chip"
-                    : "1 GPU"
+                    ? "1 个芯片"
+                    : "1 张 GPU"
                   : oneDevice && devices.length > 1
-                    ? `${bytes(room)} on one ${tpu ? "chip" : "GPU"}`
-                    : `${bytes(total)} total`}
+                    ? `单${tpu ? "芯片" : "卡"} ${bytes(room)}`
+                    : `共 ${bytes(total)}`}
         </span>
       </div>
     </div>

@@ -2,8 +2,8 @@ import brandDefinitions from "../../../kaggleui/catalog/brands.json";
 import type { CatalogBrand, Modality } from "./types";
 
 export const CAPABILITY_FILTERS = [
-  { id: "vision", label: "Vision" }, { id: "tools", label: "Tools" },
-  { id: "reasoning", label: "Reasoning" }, { id: "embedding", label: "Embeddings" },
+  { id: "vision", label: "视觉" }, { id: "tools", label: "工具调用" },
+  { id: "reasoning", label: "推理" }, { id: "embedding", label: "向量嵌入" },
 ];
 /** Minimum context window presets, in tokens. */
 export const CONTEXT_PRESETS = [
@@ -57,8 +57,8 @@ export function saveFilters(filters: CatalogFiltersState) {
 
 export function parameterError(filters: CatalogFiltersState): string | null {
   const values = [filters.min, filters.max];
-  if (values.some(value => value !== "" && (!Number.isFinite(Number(value) * 1e9) || Number(value) < 0))) return "Enter a valid, non-negative parameter count.";
-  if (filters.min !== "" && filters.max !== "" && Number(filters.min) > Number(filters.max)) return "Minimum parameters must be less than or equal to the maximum.";
+  if (values.some(value => value !== "" && (!Number.isFinite(Number(value) * 1e9) || Number(value) < 0))) return "请输入有效的非负参数数量。";
+  if (filters.min !== "" && filters.max !== "" && Number(filters.min) > Number(filters.max)) return "最小参数量必须小于或等于最大参数量。";
   return null;
 }
 

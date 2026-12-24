@@ -61,18 +61,18 @@ export function ExposurePicker({ value, onChange }: { value: TunnelProvider; onC
   const named = Boolean(sec.CF_TUNNEL_TOKEN && sec.CF_TUNNEL_HOSTNAME);
   return (
     <div className="grid gap-2 sm:grid-cols-2">
-      <OptionCard active={value === "cloudflare"} onClick={() => onChange("cloudflare")} icon={<Cloud className="size-4" />} title="Cloudflare quick tunnel" badge={<Tag>default</Tag>}>
-        No account needed. App updates keep your link. A fresh notebook session or tunnel reconnect changes it. API streaming arrives in one chunk.
+      <OptionCard active={value === "cloudflare"} onClick={() => onChange("cloudflare")} icon={<Cloud className="size-4" />} title="Cloudflare 快速隧道" badge={<Tag>默认</Tag>}>
+        无需账号。应用更新后链接不变；重新打开 Notebook 会话或隧道重连后会变化。API 流式响应会一次性整块返回。
       </OptionCard>
       <OptionCard
         active={value === "cloudflare_named"}
         disabled={!named}
         onClick={() => onChange("cloudflare_named")}
         icon={<Globe2 className="size-4" />}
-        title="Cloudflare named tunnel"
-        badge={<Tag tone="signal">stable URL</Tag>}
+        title="Cloudflare 命名隧道"
+        badge={<Tag tone="signal">固定地址</Tag>}
       >
-        {named ? "Your own hostname, with real-time streaming." : "Add CF_TUNNEL_TOKEN and CF_TUNNEL_HOSTNAME secrets to enable."}
+        {named ? "使用你自己的域名，支持实时流式输出。" : "添加 CF_TUNNEL_TOKEN 和 CF_TUNNEL_HOSTNAME 两个 Secret 后启用。"}
       </OptionCard>
       <OptionCard
         active={value === "ngrok"}
@@ -80,12 +80,12 @@ export function ExposurePicker({ value, onChange }: { value: TunnelProvider; onC
         onClick={() => onChange("ngrok")}
         icon={<Zap className="size-4" />}
         title="ngrok"
-        badge={<Tag tone="signal">streams</Tag>}
+        badge={<Tag tone="signal">支持流式</Tag>}
       >
-        {sec.NGROK_AUTHTOKEN ? "Real-time streaming; free static domain via NGROK_DOMAIN." : "Add an NGROK_AUTHTOKEN secret to enable."}
+        {sec.NGROK_AUTHTOKEN ? "支持实时流式输出；可通过 NGROK_DOMAIN 使用免费静态域名。" : "添加 NGROK_AUTHTOKEN Secret 后启用。"}
       </OptionCard>
-      <OptionCard active={value === "none"} onClick={() => onChange("none")} icon={<Laptop className="size-4" />} title="Local only">
-        No public URL. Only reachable from inside the notebook.
+      <OptionCard active={value === "none"} onClick={() => onChange("none")} icon={<Laptop className="size-4" />} title="仅本地">
+        不生成公网地址，只能从 Notebook 内部访问。
       </OptionCard>
     </div>
   );
@@ -107,23 +107,23 @@ export function AccessForm({ enabled, onChange, showSecret = true }: { enabled: 
       <Toggle
         checked={enabled}
         onChange={onChange}
-        label="Password-lock the interfaces"
-        hint="Studio, Gradio, Open WebUI and ComfyUI ask for this password. The control panel always needs your admin token."
+        label="为界面设置访问密码"
+        hint="工作台、Gradio、Open WebUI 和 ComfyUI 会要求输入此密码；控制面板始终需要管理员 Token。"
       />
       {enabled && showSecret && overview && (
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
           <div className="min-w-0 flex-1">
-            <CopyField label="Access password" value={overview.credentials.password} secret />
+            <CopyField label="访问密码" value={overview.credentials.password} secret />
           </div>
           <Button
             size="md"
             onClick={async () => {
               const creds = await api.regenerate("password");
               dispatch({ type: "credentials", data: creds });
-              toast("New password generated. Anyone signed in with the old one is signed out.");
+              toast("已生成新密码，使用旧密码登录的用户会被登出。");
             }}
           >
-            <RefreshCw className="size-3.5" /> New password
+            <RefreshCw className="size-3.5" /> 新密码
           </Button>
         </div>
       )}
@@ -138,13 +138,13 @@ export function ApiForm({ value, onChange, showSecret = true }: { value: ApiStat
   const toast = useToast();
   const set = (patch: Partial<ApiState>) => onChange({ ...value, ...patch });
   const surfaces: { key: "openai" | "anthropic" | "ollama"; title: string; desc: string }[] = [
-    { key: "openai", title: "OpenAI-compatible", desc: "/v1/chat/completions, embeddings, images, audio, videos" },
-    { key: "anthropic", title: "Anthropic-compatible", desc: "/v1/messages, with tools and streaming (works with Claude-style SDKs)" },
-    { key: "ollama", title: "Ollama-compatible", desc: "/api/chat, /api/generate, /api/tags for Ollama apps" },
+    { key: "openai", title: "兼容 OpenAI", desc: "/v1/chat/completions、embeddings、images、audio、videos" },
+    { key: "anthropic", title: "兼容 Anthropic", desc: "/v1/messages，支持工具调用与流式输出（适配 Claude 风格 SDK）" },
+    { key: "ollama", title: "兼容 Ollama", desc: "/api/chat、/api/generate、/api/tags，供 Ollama 客户端使用" },
   ];
   return (
     <div className="space-y-4">
-      <Toggle checked={value.enabled} onChange={(v) => set({ enabled: v })} label="Expose an API" hint="Call your models from code or other apps over the public URL." />
+      <Toggle checked={value.enabled} onChange={(v) => set({ enabled: v })} label="开放 API" hint="通过公网地址从代码或其他应用调用你的模型。" />
       {value.enabled && (
         <>
           <div className="grid gap-2 md:grid-cols-3">
@@ -154,27 +154,27 @@ export function ApiForm({ value, onChange, showSecret = true }: { value: ApiStat
               </OptionCard>
             ))}
           </div>
-          <Toggle checked={value.require_key} onChange={(v) => set({ require_key: v })} label="Require an API key" hint="Strongly recommended: tunnel URLs are public." />
+          <Toggle checked={value.require_key} onChange={(v) => set({ require_key: v })} label="要求 API Key" hint="强烈建议开启：隧道地址是公开的。" />
           {value.require_key && showSecret && overview && (
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
               <div className="min-w-0 flex-1">
-                <CopyField label="API key" value={overview.credentials.api_key} secret />
+                <CopyField label="API Key" value={overview.credentials.api_key} secret />
               </div>
               <Button
                 onClick={async () => {
                   const creds = await api.regenerate("api_key");
                   dispatch({ type: "credentials", data: creds });
-                  toast("New API key generated. The old key stops working now.");
+                  toast("已生成新的 API Key，旧 Key 立即失效。");
                 }}
               >
-                <RefreshCw className="size-3.5" /> New key
+                <RefreshCw className="size-3.5" /> 新 Key
               </Button>
             </div>
           )}
           {!value.require_key && (
             <div className="flex items-start gap-2 rounded-lg border border-worst/40 bg-worst-soft px-3 py-2 text-[13px] text-worst">
               <AlertTriangle className="mt-0.5 size-4 shrink-0" />
-              Anyone who finds the URL can use your GPU through the API.
+              任何知道该地址的人都能通过 API 使用你的 GPU。
             </div>
           )}
         </>
@@ -190,8 +190,7 @@ export function StreamingNote() {
     <div className="flex items-start gap-2 rounded-lg border border-tight/40 bg-tight-soft px-3 py-2.5 text-[13px] text-tight">
       <AlertTriangle className="mt-0.5 size-4 shrink-0" />
       <span>
-        Cloudflare quick tunnels buffer streaming HTTP. With <code className="font-mono">stream: true</code> the reply still arrives, but all at
-        once at the end. The Studio streams token by token over WebSockets. For live API streaming, switch to ngrok or a named tunnel.
+        Cloudflare 快速隧道会缓冲流式 HTTP 响应。使用 <code className="font-mono">stream: true</code> 时回复仍会返回，但会在最后一次性整块到达。工作台通过 WebSocket 逐字流式输出；如需 API 实时流式输出，请改用 ngrok 或命名隧道。
       </span>
     </div>
   );

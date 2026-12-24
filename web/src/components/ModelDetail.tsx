@@ -47,23 +47,23 @@ function EngineOptions({
     return (
       <div className="grid gap-3 sm:grid-cols-2">
         <Field
-          label="Context length"
+          label="上下文长度"
           hint={
             item.context_length
-              ? `This model supports up to ${tokens(item.context_length)} tokens. Longer context uses more VRAM for the KV cache.`
-              : "Longer context uses more VRAM for the KV cache."
+              ? `该模型最多支持 ${tokens(item.context_length)} 个 Token。上下文越长，KV 缓存占用的显存越多。`
+              : "上下文越长，KV 缓存占用的显存越多。"
           }
         >
           <Select value={String(options.ctx ?? fallback)} onChange={(e) => set("ctx", Number(e.target.value))}>
             {ctxOptions(item.context_length).map((c) => (
               <option key={c} value={c}>
-                {c.toLocaleString()} tokens
+                {c.toLocaleString()} 个 Token
               </option>
             ))}
           </Select>
         </Field>
         {item.engine === "vllm" && (
-          <Field label="GPU memory use" hint="Fraction of VRAM vLLM reserves.">
+          <Field label="GPU 显存占用" hint="vLLM 预留的显存比例。">
             <Select value={String(options.gpu_memory_utilization ?? 0.9)} onChange={(e) => set("gpu_memory_utilization", Number(e.target.value))}>
               {[0.8, 0.85, 0.9, 0.95].map((v) => (
                 <option key={v} value={v}>
@@ -74,7 +74,7 @@ function EngineOptions({
           </Field>
         )}
         {item.engine === "sglang" && (
-          <Field label="GPU memory use" hint="Fraction of VRAM SGLang reserves for weights and the KV cache.">
+          <Field label="GPU 显存占用" hint="SGLang 为权重和 KV 缓存预留的显存比例。">
             <Select value={String(options.mem_fraction_static ?? 0.88)} onChange={(e) => set("mem_fraction_static", Number(e.target.value))}>
               {[0.7, 0.8, 0.85, 0.88, 0.9, 0.95].map((v) => (
                 <option key={v} value={v}>
@@ -90,37 +90,37 @@ function EngineOptions({
   if (m === "image" || m === "video" || (m === "world" && item.engine === "diffusers_world")) {
     return (
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Memory mode" hint="Offload keeps idle parts in RAM: slower, fits bigger models.">
+        <Field label="内存模式" hint="卸载会把暂时不用的部分放到内存：速度较慢，但能装下更大的模型。">
           <Select value={String(options.offload ?? (m === "video" ? "model" : "none"))} onChange={(e) => set("offload", e.target.value)}>
-            <option value="none">All on GPU (fastest)</option>
-            <option value="model">Model offload (balanced)</option>
-            <option value="sequential">Sequential offload (smallest, slowest)</option>
+            <option value="none">全部放 GPU（最快）</option>
+            <option value="model">模型卸载（均衡）</option>
+            <option value="sequential">顺序卸载（最省显存，最慢）</option>
           </Select>
         </Field>
-        <Field label="Weights" hint="4-bit shrinks big models like FLUX and Wan 14B to fit a T4.">
+        <Field label="权重精度" hint="4-bit 可把 FLUX、Wan 14B 等大模型压缩到能放进 T4。">
           <Select value={String(options.quantize ?? "")} onChange={(e) => set("quantize", e.target.value)}>
-            <option value="">16-bit (full quality)</option>
+            <option value="">16-bit（完整画质）</option>
             <option value="nf4">4-bit nf4 (bitsandbytes)</option>
           </Select>
         </Field>
         {item.bf16_saved ? (
-          <Field label="Download as" hint="The repo is published in fp32; the runner uses 16 bits either way.">
+          <Field label="下载格式" hint="仓库原版为 fp32；无论哪种，运行引擎都按 16-bit 加载。">
             <Select value={String(options.weights ?? "bf16")} onChange={(e) => set("weights", e.target.value === "bf16" ? "" : e.target.value)}>
-              <option value="bf16">BF16 (saves {bytes(item.bf16_saved)})</option>
-              <option value="original">Original fp32 files</option>
+              <option value="bf16">BF16（节省 {bytes(item.bf16_saved)}）</option>
+              <option value="original">原始 fp32 文件</option>
             </Select>
           </Field>
         ) : null}
-        <Field label="Default steps">
-          <Input type="number" min={1} max={100} value={options.steps ?? ""} placeholder="model default" onChange={(e) => set("steps", e.target.value ? Number(e.target.value) : "")} />
+        <Field label="默认步数">
+          <Input type="number" min={1} max={100} value={options.steps ?? ""} placeholder="模型默认值" onChange={(e) => set("steps", e.target.value ? Number(e.target.value) : "")} />
         </Field>
         {m === "image" ? (
-          <Field label="Default guidance">
-            <Input type="number" step={0.5} min={0} max={20} value={options.guidance ?? ""} placeholder="model default" onChange={(e) => set("guidance", e.target.value ? Number(e.target.value) : "")} />
+          <Field label="默认引导系数">
+            <Input type="number" step={0.5} min={0} max={20} value={options.guidance ?? ""} placeholder="模型默认值" onChange={(e) => set("guidance", e.target.value ? Number(e.target.value) : "")} />
           </Field>
         ) : (
-          <Field label="Default frames">
-            <Input type="number" min={5} max={241} value={options.frames ?? ""} placeholder="model default" onChange={(e) => set("frames", e.target.value ? Number(e.target.value) : "")} />
+          <Field label="默认帧数">
+            <Input type="number" min={5} max={241} value={options.frames ?? ""} placeholder="模型默认值" onChange={(e) => set("frames", e.target.value ? Number(e.target.value) : "")} />
           </Field>
         )}
       </div>
@@ -128,20 +128,20 @@ function EngineOptions({
   }
   if (m === "world") {
     if (options.recipe === "hunyuan_world_1" || options.recipe === "hy_world_2") {
-      return <p className="text-[13px] text-fg-2">Scene description, panorama input and reconstruction settings are available in Studio after launch.</p>;
+      return <p className="text-[13px] text-fg-2">场景描述、全景图输入与重建设置在启动后可在工作台中使用。</p>;
     }
     return (
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Default frames">
-          <Input type="number" min={4} max={600} value={options.frames ?? ""} placeholder="recipe default" onChange={(e) => set("frames", e.target.value ? Number(e.target.value) : "")} />
+        <Field label="默认帧数">
+          <Input type="number" min={4} max={600} value={options.frames ?? ""} placeholder="配方默认值" onChange={(e) => set("frames", e.target.value ? Number(e.target.value) : "")} />
         </Field>
-        <Field label="Default steps">
-          <Input type="number" min={1} max={50} value={options.steps ?? ""} placeholder="recipe default" onChange={(e) => set("steps", e.target.value ? Number(e.target.value) : "")} />
+        <Field label="默认步数">
+          <Input type="number" min={1} max={50} value={options.steps ?? ""} placeholder="配方默认值" onChange={(e) => set("steps", e.target.value ? Number(e.target.value) : "")} />
         </Field>
       </div>
     );
   }
-  return <p className="text-[13px] text-fg-3">No extra settings for this engine.</p>;
+  return <p className="text-[13px] text-fg-3">该引擎没有额外设置。</p>;
 }
 
 export function OptionsForm(props: Parameters<typeof EngineOptions>[0]) {
@@ -152,9 +152,9 @@ export function OptionsForm(props: Parameters<typeof EngineOptions>[0]) {
     {customCode && <div className="space-y-3 border-t border-line pt-4">
       <Toggle checked={options.trust_remote_code === true}
         onChange={v => onChange({ ...options, trust_remote_code: v })}
-        label="Allow model custom code"
-        hint={item.custom_code ? "This checkpoint declares custom code. Enable only if you trust its source; its Python code runs in your notebook." : "For checkpoints that need their own Python code. Enable only for a source you trust."} />
-      {item.source === "hf" && <Field label="Model revision" hint="Optional branch, tag or commit SHA. Use a commit SHA to pin the model and its code.">
+        label="允许运行模型自定义代码"
+        hint={item.custom_code ? "该模型声明需要自定义代码。仅在信任其来源时开启；其中的 Python 代码会在你的 Notebook 中运行。" : "用于需要自带 Python 代码的模型。请仅在信任来源时开启。"} />
+      {item.source === "hf" && <Field label="模型修订版本" hint="可选的分支、标签或 commit SHA。使用 commit SHA 可固定模型及其代码。">
         <Input value={options.revision ?? ""} placeholder="main" onChange={e => onChange({ ...options, revision: e.target.value || undefined })} />
       </Field>}
     </div>}
@@ -273,41 +273,41 @@ export function ModelDetail({
       <div className="space-y-6 p-5 sm:p-6">
         <div>
           <div className="mb-2 flex flex-wrap items-center gap-2">
-            {item.engine ? <VerdictTag verdict={fit.verdict} /> : <span className="text-[12px] text-fg-2">Runner unavailable</span>}
-            {item.experimental && <span className="rounded-[5px] bg-tight-soft px-1.5 py-px text-[11px] font-medium text-tight">Experimental</span>}
+            {item.engine ? <VerdictTag verdict={fit.verdict} /> : <span className="text-[12px] text-fg-2">引擎不可用</span>}
+            {item.experimental && <span className="rounded-[5px] bg-tight-soft px-1.5 py-px text-[11px] font-medium text-tight">实验性</span>}
             {detail.isFetching && <Loader className="size-3.5 animate-spin text-fg-3" />}
           </div>
           <div className="flex items-start gap-4"><ModelLogo id={item.id} name={item.name} source={item.source} className="size-12" /><h2 className="display min-w-0 break-words text-[32px] leading-tight">{item.name}</h2></div>
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11.5px] text-fg-2">
             <span>{item.id}</span>
             {item.brand && <span>{item.brand.label}</span>}
-            {item.params ? <span>{params(item.params)} params</span> : null}
-            {item.context_length ? <span>{tokens(item.context_length)} context</span> : null}
+            {item.params ? <span>{params(item.params)} 参数</span> : null}
+            {item.context_length ? <span>{tokens(item.context_length)} 上下文</span> : null}
             {item.engine_label && <span>{item.engine_label}</span>}
             {item.url && (
               <a href={item.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-fg-2 hover:text-signal">
-                page <ExternalLink className="size-3" />
+                模型主页 <ExternalLink className="size-3" />
               </a>
             )}
           </div>
           {item.description && <p className="mt-3 text-[14px] text-fg-2">{item.description}</p>}
           {item.capabilities.length > 0 && <div className="mt-4"><CapabilityTags capabilities={item.capabilities} /></div>}
-          {item.reasoning?.supported && <p className="mt-2 text-[12px] text-fg-3">Reasoning: {item.reasoning.efforts.length ? ["Auto", ...item.reasoning.efforts.map(effortLabel)].join(" · ") : "Model default"}. {item.reasoning.source === "family" ? "Estimated from the model family; verified by the runner when loaded." : "Detected from model metadata or its chat template."}</p>}
-          {!!item.runtime_repos?.length && <div className="mt-3 text-[12px] text-fg-3"><p>The download estimate includes these base checkpoints:</p><div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">{item.runtime_repos.map(repo => <a key={repo} href={`https://huggingface.co/${repo}`} target="_blank" rel="noreferrer" className="text-fg-2 hover:text-signal hover:underline">{repo}</a>)}</div></div>}
+          {item.reasoning?.supported && <p className="mt-2 text-[12px] text-fg-3">推理强度：{item.reasoning.efforts.length ? item.reasoning.efforts.map(effortLabel).join(" · ") : "模型默认"}。{item.reasoning.source === "family" ? "根据模型家族推测，加载后由引擎验证。" : "根据模型元数据或对话模板识别。"}</p>}
+          {!!item.runtime_repos?.length && <div className="mt-3 text-[12px] text-fg-3"><p>下载体积估算包含以下基础模型：</p><div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">{item.runtime_repos.map(repo => <a key={repo} href={`https://huggingface.co/${repo}`} target="_blank" rel="noreferrer" className="text-fg-2 hover:text-signal hover:underline">{repo}</a>)}</div></div>}
         </div>
 
         {!item.engine ? (
           <div className="rounded-xl border border-line bg-bg-2 p-4">
-            <div className="mb-2 text-[14px] font-medium">Runner not available yet</div>
-            <p className="text-[13px] text-fg-2">This model is published on Hugging Face. KaggleUI doesn't have a runtime for it yet, so it can't be deployed from this panel.</p>
-            {item.url && <a href={item.url} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-[13px] text-signal hover:underline">Open model documentation <ExternalLink className="size-3.5" /></a>}
-            {item.url && onImport && <div className="mt-3"><Button onClick={() => onImport(item.url!)}>Download model files</Button></div>}
+            <div className="mb-2 text-[14px] font-medium">暂无可用的运行引擎</div>
+            <p className="text-[13px] text-fg-2">该模型已发布在 Hugging Face，但 KaggleUI 目前还没有适配它的运行引擎，因此无法从此面板部署。</p>
+            {item.url && <a href={item.url} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-[13px] text-signal hover:underline">打开模型文档 <ExternalLink className="size-3.5" /></a>}
+            {item.url && onImport && <div className="mt-3"><Button onClick={() => onImport(item.url!)}>下载模型文件</Button></div>}
           </div>
         ) : <div className="rounded-xl border border-line bg-bg-2 p-4">
           <div className="mb-3 flex items-baseline justify-between gap-3">
-            <span className="readout">Fit with these settings</span>
+            <span className="readout">按当前设置评估</span>
             <span className={cx("font-mono text-[11.5px] text-fg-2 transition-opacity", updating && "opacity-50")}>
-              {size ? `${bytes(size)} download` : "size unknown"}
+              {size ? `下载 ${bytes(size)}` : "体积未知"}
               {updating && <Loader className="ml-1.5 inline size-3 animate-spin align-[-2px]" />}
             </span>
           </div>
@@ -324,7 +324,7 @@ export function ModelDetail({
                 <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
                 <span>
                   {w}
-                  {w.startsWith("Gated") && (
+                  {(w.startsWith("Gated") || w.startsWith("受限")) && (
                     <Link to="/access#secrets" className="ml-2 whitespace-nowrap font-medium underline underline-offset-4">
                       Add token →
                     </Link>
@@ -334,31 +334,31 @@ export function ModelDetail({
             ))}
           </ul>
           </div>
-          {assessed.error && <p className="mt-2 text-[12px] text-tight">Couldn't re-check this configuration: {(assessed.error as Error).message}</p>}
+          {assessed.error && <p className="mt-2 text-[12px] text-tight">无法重新评估此配置：{(assessed.error as Error).message}</p>}
           {item.bf16_saved && options.weights !== "original" ? (
             <p className="mt-3 text-[12.5px] text-fg-2">
-              Published in fp32. KaggleUI stores the weights as BF16 while downloading, which saves {bytes(item.bf16_saved)} of disk. Generation quality is unchanged: the runner loads 16-bit weights either way.
+              原始发布为 fp32。KaggleUI 下载时会以 BF16 存储权重，可节省 {bytes(item.bf16_saved)} 磁盘空间；生成质量不受影响，运行引擎无论如何都按 16-bit 加载权重。
             </p>
           ) : null}
           {Object.keys(fit.suggest ?? {}).length > 0 && (
-            <div className="mt-3 font-mono text-[11px] text-fg-3">auto-applied: {Object.entries(fit.suggest).map(([k, v]) => `${k}=${v}`).join(", ")}</div>
+            <div className="mt-3 font-mono text-[11px] text-fg-3">已自动应用：{Object.entries(fit.suggest).map(([k, v]) => `${k}=${v}`).join(", ")}</div>
           )}
         </div>}
 
         {item.variants.length > 1 && (
           <div>
-            <div className="readout mb-2">{item.source === "ollama" ? "Size / tag" : "Quantization"}</div>
+            <div className="readout mb-2">{item.source === "ollama" ? "尺寸 / 标签" : "量化版本"}</div>
             <div className="max-h-[300px] space-y-1.5 overflow-y-auto pr-1 scroll-thin">
               {item.variants.map((v) => (
                 <VariantRow key={v.id} v={v} active={v.id === (variant ?? item.variant)} onPick={() => setVariant(v.id)} />
               ))}
             </div>
-            {picked?.context && <div className="mt-2 font-mono text-[11px] text-fg-3">context window {picked.context}</div>}
+            {picked?.context && <div className="mt-2 font-mono text-[11px] text-fg-3">上下文窗口 {picked.context}</div>}
           </div>
         )}
 
         {engines.length > 1 && (
-          <Field label="Engine" hint="vLLM and SGLang are the fast runners (experimental on T4s); Transformers is the safe fallback.">
+          <Field label="引擎" hint="vLLM 和 SGLang 速度最快（在 T4 上属于实验性支持）；Transformers 是稳妥的兜底方案。">
             <Select value={engine ?? ""} onChange={(e) => setEngine(e.target.value)}>
               {engines.map((e) => (
                 <option key={e} value={e}>
@@ -371,7 +371,7 @@ export function ModelDetail({
 
         {item.engine && (
           <div>
-            <div className="readout mb-2">Settings</div>
+            <div className="readout mb-2">参数设置</div>
             <OptionsForm
               item={{ ...item, engine: engine ?? item.engine, context_length: picked?.context_length ?? item.context_length }}
               options={options}
@@ -381,7 +381,7 @@ export function ModelDetail({
         )}
 
         {item.engine && (
-          <Field label="API model name (optional)" hint="What clients send as 'model'. Defaults to a short name.">
+          <Field label="API 模型名称（可选）" hint="客户端请求时填写的 model 字段，默认使用简短名称。">
             <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={item.source === "ollama" ? `${item.id}:${variant ?? "latest"}` : item.id.split("/").pop()?.toLowerCase()} />
           </Field>
         )}
@@ -389,7 +389,7 @@ export function ModelDetail({
 
       <div className="sticky bottom-0 mt-auto flex flex-wrap items-center justify-end gap-2 border-t border-line bg-panel/95 px-5 py-4 backdrop-blur sm:px-6">
         {!item.engine ? (
-          <span className="mr-auto text-[13px] text-fg-3">This architecture needs a model-specific runner.</span>
+          <span className="mr-auto text-[13px] text-fg-3">该架构需要专用的运行引擎。</span>
         ) : (
           <>
             {item.modality === "text" && (item.source === "hf" || item.source === "ollama") && (
@@ -407,7 +407,7 @@ export function ModelDetail({
                   nav("/imports", { state: { abliterate: repo, abliterateFrom: guessed || repo !== item.id ? item.name : undefined } });
                 }}
               >
-                Abliterate…
+                去拒绝消融…
               </button>
             )}
             {choice && secondary?.(choice)}

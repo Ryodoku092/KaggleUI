@@ -45,7 +45,7 @@ export function params(n: number | null | undefined): string {
 
 export function compact(n: number | null | undefined): string {
   if (!n) return "0";
-  return new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(n);
+  return new Intl.NumberFormat("zh-CN", { notation: "compact", maximumFractionDigits: 1 }).format(n);
 }
 
 export function duration(seconds: number): string {
@@ -59,35 +59,35 @@ export function duration(seconds: number): string {
 export function ago(ts: number | null | undefined): string {
   if (!ts) return "";
   const d = Date.now() / 1000 - ts;
-  if (d < 60) return "just now";
-  if (d < 3600) return `${Math.floor(d / 60)}m ago`;
-  if (d < 86400) return `${Math.floor(d / 3600)}h ago`;
-  if (d < 86400 * 60) return `${Math.floor(d / 86400)}d ago`;
-  return `${Math.floor(d / (86400 * 30))}mo ago`;
+  if (d < 60) return "刚刚";
+  if (d < 3600) return `${Math.floor(d / 60)} 分钟前`;
+  if (d < 86400) return `${Math.floor(d / 3600)} 小时前`;
+  if (d < 86400 * 60) return `${Math.floor(d / 86400)} 天前`;
+  return `${Math.floor(d / (86400 * 30))} 个月前`;
 }
 
 export const MODALITY_LABEL: Record<string, string> = {
-  text: "Text",
-  image: "Image",
-  video: "Video",
-  tts: "Text to speech",
-  audio: "Audio generation",
-  mesh: "3D models",
-  stt: "Speech to text",
-  world: "World",
+  text: "文本",
+  image: "图像",
+  video: "视频",
+  tts: "语音合成",
+  audio: "音频生成",
+  mesh: "3D 模型",
+  stt: "语音识别",
+  world: "世界模型",
 };
 
 export const VERDICT_LABEL: Record<string, string> = {
-  best: "Best for this machine",
-  good: "Fits",
-  tight: "Tight",
-  worst: "Won't fit",
+  best: "最适合本机",
+  good: "可运行",
+  tight: "勉强",
+  worst: "无法运行",
 };
 
 export const SOURCE_LABEL: Record<string, string> = {
   hf: "Hugging Face",
   ollama: "Ollama",
-  attached: "Attached",
+  attached: "已附加",
 };
 
 /** Display names for the engines the UI lets you pick between. */

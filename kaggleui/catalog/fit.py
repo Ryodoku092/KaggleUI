@@ -173,9 +173,9 @@ def assess(c: Candidate, hw: HardwareProfile) -> Fit:
     disk_needed = 0 if c.attached else (int(w * 1.05) if w else None)
     warnings: list[str] = []
     if c.gated and not os.environ.get("HF_TOKEN"):
-        warnings.append("Gated: add your Hugging Face token (Access & API → Keys & tokens) and accept the license on HF")
+        warnings.append("受限模型：请添加 Hugging Face Token（访问与 API → 密钥与令牌）并在 HF 页面同意许可协议")
     if c.experimental:
-        warnings.append("Experimental on Kaggle GPUs")
+        warnings.append("在 Kaggle GPU 上属于实验性支持")
 
     def done(verdict: str, placement: str, reasons: list[str], capacity: int | None = None,
              suggest: dict | None = None) -> Fit:
@@ -185,56 +185,54 @@ def assess(c: Candidate, hw: HardwareProfile) -> Fit:
         return f
 
     if not c.engine:
-        return done("worst", "none", ["No engine in KaggleUI can run this model yet"])
+        return done("worst", "none", ["KaggleUI 目前还没有可以运行此模型的引擎"])
 
     # Disk check first: a model that can't be downloaded can't run.
     models_disk = hw.models_disk
     if disk_needed and models_disk and disk_needed > models_disk.free:
-        return done("worst", "none", [f"Not enough disk: needs {human_bytes(disk_needed)}, "
-                                      f"{human_bytes(models_disk.free)} free"])
+        return done("worst", "none", [f"磁盘空间不足：需要 {human_bytes(disk_needed)}，"
+                                      f"仅剩 {human_bytes(models_disk.free)}"])
 
     if hw.accelerator == "tpu" and hw.tpus:
         if c.engine not in TPU_ENGINES:
-            return done("worst", "none", [f"{c.engine or 'This runner'} needs a CUDA GPU; KaggleUI doesn't run "
-                                          "it on TPUs. Switch the accelerator to GPU T4 ×2, or pick a text "
-                                          "model (vLLM runs on TPU)."])
+            return done("worst", "none", [f"{c.engine or '该引擎'} 需要 CUDA GPU，KaggleUI 不会在 TPU 上运行它。"
+                                          "请将加速器切换为 GPU T4 ×2，或选择文本模型（vLLM 支持 TPU）。"])
         if need is None:
-            return done("tight", "single", ["Size unknown, so fit can't be estimated"])
+            return done("tight", "single", ["体积未知，无法评估是否适配"])
         capacity = int(sum(t.vram_free for t in hw.tpus) * GPU_HEADROOM)
         chips = len(hw.tpus)
-        spread = [f"Sharded across {chips} TPU chips"] if chips > 1 else []
-        pct = f"≈{human_bytes(need)} of {human_bytes(capacity)} HBM"
+        spread = [f"分片运行在 {chips} 个 TPU 芯片上"] if chips > 1 else []
+        pct = f"约 {human_bytes(need)} / {human_bytes(capacity)} HBM"
         placement = "split" if chips > 1 else "single"
         if need <= capacity * COMFORT:
             return done("good", placement, [pct] + spread, capacity)
         if need <= capacity:
-            return done("tight", placement, [pct + " (near the limit)"] + spread, capacity)
-        return done("worst", "none", [f"Needs ≈{human_bytes(need)} HBM; {human_bytes(capacity)} available on "
-                                      f"{hw.accelerator_label}"], capacity)
+            return done("tight", placement, [pct + "（接近上限）"] + spread, capacity)
+        return done("worst", "none", [f"需要约 {human_bytes(need)} HBM；{hw.accelerator_label} 可用 {human_bytes(capacity)}"], capacity)
 
     if hw.accelerator != "gpu" or not hw.gpus:
         if c.engine in CPU_FRIENDLY and need is not None and need <= hw.ram_available * 0.8:
-            return done("tight", "cpu", ["No GPU: runs on CPU, slowly"])
-        return done("worst", "none", ["Needs a GPU. Switch the accelerator to GPU T4 ×2"])
+            return done("tight", "cpu", ["没有 GPU：将在 CPU 上运行，速度较慢"])
+        return done("worst", "none", ["需要 GPU。请将加速器切换为 GPU T4 ×2"])
 
     min_sm = c.min_sm or ENGINE_MIN_SM.get(c.engine)
     if min_sm and (hw.min_sm or 0) < min_sm:
-        return done("worst", "none", [f"{c.engine} doesn't support {_gpu_label(hw)} (sm_{hw.min_sm})"])
+        return done("worst", "none", [f"{c.engine} 不支持 {_gpu_label(hw)}（sm_{hw.min_sm}）"])
 
     if c.bf16_only and (hw.min_sm or 0) < 80:
-        warnings.append("Made for bf16; runs in fp16 on this GPU (small quality risk)")
+        warnings.append("该模型面向 bf16，在此 GPU 上以 fp16 运行（有轻微质量风险）")
     if c.modality in ("video", "world") and (hw.min_sm or 0) < 80:
-        warnings.append("Slow on this GPU: expect minutes per clip")
+        warnings.append("在此 GPU 上速度较慢：每段可能需要数分钟")
 
     if need is None:
-        return done("tight", "single", ["Size unknown, so fit can't be estimated"])
+        return done("tight", "single", ["体积未知，无法评估是否适配"])
 
     free = sorted((g.vram_free for g in hw.gpus), reverse=True)
     single = int(free[0] * GPU_HEADROOM)
     total = int(sum(free) * GPU_HEADROOM)
     in_use = sum(g.vram_used for g in hw.gpus) - 350 * 1024**2 * len(hw.gpus)
-    busy_note = [f"{human_bytes(in_use)} VRAM already in use"] if in_use > 1.5 * GB else []
-    pct = lambda cap: f"≈{human_bytes(need)} of {human_bytes(cap)} VRAM"  # noqa: E731
+    busy_note = [f"已有 {human_bytes(in_use)} 显存被占用"] if in_use > 1.5 * GB else []
+    pct = lambda cap: f"约 {human_bytes(need)} / {human_bytes(cap)} 显存"  # noqa: E731
 
     if c.engine in DIFFUSION_ENGINES and w:
         return _assess_diffusion(c, hw, w, single, busy_note, done)
@@ -245,31 +243,31 @@ def assess(c: Candidate, hw: HardwareProfile) -> Fit:
         return done("tight", "single", [pct(single) + " (near the limit)"] + busy_note, single)
     can_split = c.engine in SPLIT_ENGINES and len(hw.gpus) > 1
     if can_split and need <= total * COMFORT:
-        return done("good", "split", [pct(total), f"Split across {len(hw.gpus)} GPUs"] + busy_note, total)
+        return done("good", "split", [pct(total), f"拆分到 {len(hw.gpus)} 张 GPU 上运行"] + busy_note, total)
     if can_split and need <= total:
-        return done("tight", "split", [pct(total) + " (near the limit)", f"Split across {len(hw.gpus)} GPUs"]
+        return done("tight", "split", [pct(total) + " (near the limit)", f"拆分到 {len(hw.gpus)} 张 GPU 上运行"]
                     + busy_note, total)
     if c.engine in OFFLOAD_ENGINES and w:
         largest = c.largest_component_bytes or int(w * 0.6)
         if largest * 1.15 + 1.2 * GB <= single and w <= hw.ram_available * 0.85:
-            return done("tight", "offload", [f"≈{human_bytes(need)} total, more than one GPU holds",
-                                             "Uses CPU offload: works, but slower"] + busy_note, single,
+            return done("tight", "offload", [f"共约 {human_bytes(need)}，超出单卡容量",
+                                             "使用 CPU 卸载：可以运行，但速度较慢"] + busy_note, single,
                         {"offload": "model"})
         if c.engine in ("diffusers", "diffusers_video") and largest * 0.3 + 1.5 * GB <= single \
                 and w * 0.5 <= hw.ram_available * 0.85:
-            return done("tight", "offload", [f"≈{human_bytes(need)} at fp16: too big for {_gpu_label(hw)}",
-                                             "Runs with 4-bit (nf4) weights + CPU offload; slower, slight quality loss"]
+            return done("tight", "offload", [f"fp16 下约 {human_bytes(need)}，超出 {_gpu_label(hw)} 容量",
+                                             "使用 4-bit（nf4）权重 + CPU 卸载运行：速度较慢，有轻微质量损失"]
                         + busy_note, single, {"offload": "model", "quantize": "nf4"})
     if c.engine == "ollama":
         cap = total if len(hw.gpus) > 1 else single
         overflow = need - cap
         if cap >= need * 0.8 and overflow <= hw.ram_available * 0.6:
-            return done("tight", "offload", [pct(cap), f"{math.ceil(overflow / need * 100)}% runs on CPU: slow"]
+            return done("tight", "offload", [pct(cap), f"{math.ceil(overflow / need * 100)}% 在 CPU 上运行：较慢"]
                         + busy_note, cap)
     if len(hw.gpus) > 1 and not can_split:
-        return done("worst", "none", [f"Needs ≈{human_bytes(need)} VRAM on one GPU; the largest has "
-                                      f"{human_bytes(single)} free"] + busy_note, single)
-    return done("worst", "none", [f"Needs ≈{human_bytes(need)} VRAM; {human_bytes(total)} available"]
+        return done("worst", "none", [f"单张 GPU 需要约 {human_bytes(need)} 显存；最大单卡仅剩 "
+                                      f"{human_bytes(single)}"] + busy_note, single)
+    return done("worst", "none", [f"需要约 {human_bytes(need)} 显存；可用 {human_bytes(total)}"]
                 + busy_note, total)
 
 
@@ -329,11 +327,11 @@ def _assess_diffusion(c: Candidate, hw: HardwareProfile, w: int, single: int, bu
         if need > single or ram > hw.ram_available * 0.85:
             continue
         label = OFFLOAD_LABEL[mode] + (" with 4-bit weights" if quant else "")
-        reasons = [f"≈{human_bytes(need)} peak of {human_bytes(single)} VRAM ({label})"]
+        reasons = [f"峰值约 {human_bytes(need)} / {human_bytes(single)} 显存（{label}）"]
         if mode == "sequential":
-            reasons.append("Sequential offload streams weights from RAM every step: very slow")
+            reasons.append("顺序卸载每步都要从内存流式读取权重：非常慢")
         if quant:
-            reasons.append("4-bit weights: smaller and slower, slight quality loss")
+            reasons.append("4-bit 权重：体积更小但速度较慢，有轻微质量损失")
         verdict = "good" if mode in ("none", "model") and not quant and need <= single * COMFORT else "tight"
         suggest = {"offload": mode} if auto else {}
         if auto and quant:
@@ -346,14 +344,14 @@ def _assess_diffusion(c: Candidate, hw: HardwareProfile, w: int, single: int, bu
         need = diffusion_vram(Candidate(**{**asdict(c), "quantize": quant}), mode, w)
         ram = int(stored * (NF4 if quant else 1))
         if need > single:
-            why = f"≈{human_bytes(need)} with {OFFLOAD_LABEL[mode]}; one GPU has {human_bytes(single)}"
+            why = f"使用 {OFFLOAD_LABEL[mode]} 时约需 {human_bytes(need)}；单卡仅有 {human_bytes(single)}"
         else:
-            why = f"Offloaded weights need ≈{human_bytes(ram)} RAM; {human_bytes(hw.ram_available)} free"
-        f = done("worst", "none", [why, "Try a lighter memory mode or 4-bit weights"] + busy_note, single)
+            why = f"卸载后的权重需要约 {human_bytes(ram)} 内存；可用 {human_bytes(hw.ram_available)}"
+        f = done("worst", "none", [why, "请尝试更轻量的内存模式或 4-bit 权重"] + busy_note, single)
         f.vram_needed = need
         return f
     need = diffusion_vram(Candidate(**{**asdict(c), "quantize": "nf4"}), "sequential", w)
-    f = done("worst", "none", [f"Too big for {_gpu_label(hw)} even with offload and 4-bit weights"] + busy_note, single)
+    f = done("worst", "none", [f"即使启用卸载和 4-bit 权重，对 {_gpu_label(hw)} 来说仍然太大"] + busy_note, single)
     f.vram_needed = need
     return f
 

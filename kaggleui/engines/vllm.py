@@ -22,10 +22,9 @@ async def deploy(spec: DeploymentSpec, ctx: EngineContext) -> tuple[OpenAIUpstre
     tpu = ctx.hw.accelerator == "tpu" and bool(ctx.hw.tpus)
     if tpu:
         if spec.modality != "text":
-            raise DeployError("On a TPU, KaggleUI serves text models only. "
-                              "Switch the accelerator to GPU T4 ×2 for this one.")
+            raise DeployError("在 TPU 上，KaggleUI 只提供文本模型服务。该模型请将加速器切换为 GPU T4 ×2。")
     elif (ctx.hw.min_sm or 0) < 70:
-        raise DeployError("vLLM needs a T4 or newer GPU. Use the Ollama or Transformers engine instead.")
+        raise DeployError("vLLM 需要 T4 或更新的 GPU，请改用 Ollama 或 Transformers 引擎。")
     if spec.model.source == "attached":
         path = spec.model.id
     else:
@@ -70,15 +69,15 @@ async def deploy(spec: DeploymentSpec, ctx: EngineContext) -> tuple[OpenAIUpstre
     proc = ManagedProcess(f"vllm-{ctx.dep_id}", cmd, env=ctx.env(extra_env),
                           log_path=ctx.paths.logs / f"{ctx.dep_id}-vllm.log", on_line=ctx.log)
     ctx.processes.append(proc)
-    ctx.progress("loading", None, "Starting vLLM on the TPU (loading weights and compiling XLA graphs; "
+    ctx.progress("loading", None, "正在 TPU 上启动 vLLM（加载权重并编译 XLA 图；"
                                   "the first start can take 10–30 minutes)" if tpu else
-                "Starting vLLM (loading weights + warming up)")
+                "正在启动 vLLM（加载权重并预热）")
     await proc.start()
     base = f"http://127.0.0.1:{port}"
     async with httpx.AsyncClient(timeout=5) as c:
         for _ in range(ready_timeout):
             if not proc.running:
-                raise DeployError("vLLM exited: " + " | ".join(list(proc.tail)[-5:]))
+                raise DeployError("vLLM 已退出：" + " | ".join(list(proc.tail)[-5:]))
             try:
                 r = await c.get(f"{base}/health")
                 if r.status_code == 200:
@@ -88,6 +87,6 @@ async def deploy(spec: DeploymentSpec, ctx: EngineContext) -> tuple[OpenAIUpstre
             await asyncio.sleep(1)
         else:
             limit = "90 minutes" if tpu else "30 minutes"
-            raise DeployError(f"vLLM didn't become ready within {limit}")
+            raise DeployError(f"vLLM 在 {limit} 内未能就绪")
     return OpenAIUpstream(base, ctx.served_name, template_thinking=True, profile=detected), {
         "port": port, "tensor_parallel": tp, "path": path, "device": "tpu" if tpu else "gpu", **detected}

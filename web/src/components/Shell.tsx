@@ -11,13 +11,13 @@ import { UpdateNotice } from "./Updates";
 import { Button } from "./ui";
 
 const NAV = [
-  { to: "/", label: "Overview", icon: LayoutGrid, end: true },
-  { to: "/models", label: "Models", icon: Boxes },
-  { to: "/imports", label: "Imports", icon: Download },
-  { to: "/deployments", label: "Deployments", icon: Server },
-  { to: "/studio", label: "Studio", icon: MessageSquare },
-  { to: "/access", label: "Access & API", icon: KeyRound },
-  { to: "/system", label: "System", icon: Gauge },
+  { to: "/", label: "总览", icon: LayoutGrid, end: true },
+  { to: "/models", label: "模型", icon: Boxes },
+  { to: "/imports", label: "导入", icon: Download },
+  { to: "/deployments", label: "部署", icon: Server },
+  { to: "/studio", label: "工作台", icon: MessageSquare },
+  { to: "/access", label: "访问与 API", icon: KeyRound },
+  { to: "/system", label: "系统", icon: Gauge },
 ];
 
 /** Wordmark: three level bars, the shortest lit, like a meter at rest. */
@@ -49,11 +49,11 @@ function QuickJump({ open, close }: { open: boolean; close: () => void }) {
     } else ref.current?.close();
   }, [open]);
   const options = [
-    ...NAV.map((n) => ({ ...n, group: "Go to" })),
-    { to: "/deploy/new", label: "New deployment", icon: Plus, group: "Do" },
+    ...NAV.map((n) => ({ ...n, group: "前往" })),
+    { to: "/deploy/new", label: "新建部署", icon: Plus, group: "操作" },
     ...(overview?.deployments
       .filter((d) => d.status === "ready")
-      .map((d) => ({ to: `/studio/${d.id}`, label: `Open ${d.name}`, icon: MessageSquare, group: "Running models" })) ?? []),
+      .map((d) => ({ to: `/studio/${d.id}`, label: `打开 ${d.name}`, icon: MessageSquare, group: "运行中的模型" })) ?? []),
   ].filter((option) => option.label.toLowerCase().includes(query.toLowerCase()));
   const go = (to: string) => {
     nav(to);
@@ -61,7 +61,7 @@ function QuickJump({ open, close }: { open: boolean; close: () => void }) {
   };
   return (
     <dialog
-      aria-label="Quick navigation"
+      aria-label="快速导航"
       ref={ref}
       onClose={close}
       onClick={(e) => {
@@ -94,8 +94,8 @@ function QuickJump({ open, close }: { open: boolean; close: () => void }) {
                 setIndex((i) => Math.max(i - 1, 0));
               }
             }}
-            placeholder="Jump to a page or a running model"
-            aria-label="Quick navigation"
+            placeholder="跳转到页面或运行中的模型"
+            aria-label="快速导航"
             className="h-14 min-w-0 flex-1 bg-transparent text-[15px] text-fg placeholder:text-fg-3 focus:outline-none focus-visible:outline-none"
           />
           <span className="kbd">esc</span>
@@ -117,7 +117,7 @@ function QuickJump({ open, close }: { open: boolean; close: () => void }) {
               {i === index && <CornerDownLeft className="size-3.5 text-fg-3" />}
             </Link>
           ))}
-          {!options.length && <p className="px-3 py-6 text-center text-[13px] text-fg-3">Nothing matches “{query}”.</p>}
+          {!options.length && <p className="px-3 py-6 text-center text-[13px] text-fg-3">没有与“{query}”匹配的结果。</p>}
         </nav>
       </form>
     </dialog>
@@ -136,13 +136,13 @@ function MachineChip() {
   const pool = memoryPool(system);
   const remaining = Math.max(0, system.session_started + system.session_limit - now / 1000);
   const low = remaining < system.session_limit * 0.1;
-  const label = connected ? "Live" : error ? "Connection interrupted" : "Reconnecting";
+  const label = connected ? "在线" : error ? "连接中断" : "重连中";
   return (
-    <Link to="/system" className="machine-chip" title={`${label} · ${system.accelerator_label} · session time left`}>
+    <Link to="/system" className="machine-chip" title={`${label} · ${system.accelerator_label} · 会话剩余时间`}>
       <span className={cx("dot", connected ? "dot-live" : "dot-warn")} aria-label={label} />
       <b className="hide-xs">{system.accelerator_label.replace("GPU ", "")}</b>
       <span className="sep hide-sm" />
-      <span className="hide-sm">{bytes(pool.free)} free</span>
+      <span className="hide-sm">{bytes(pool.free)} 可用</span>
       <span className="sep hide-xs" />
       <span className={cx(low && "text-worst")}>{duration(remaining)}</span>
     </Link>
@@ -169,19 +169,19 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <a href="#main-content" className="skip-link">
-        Skip to content
+        跳到主要内容
       </a>
       <header className="app-header">
         <div className="app-header-inner">
-          <Link to="/" aria-label="KaggleUI overview">
+          <Link to="/" aria-label="KaggleUI 总览">
             <Brand small />
           </Link>
-          <nav className="app-nav" aria-label="Workspace">
+          <nav className="app-nav" aria-label="工作区">
             {NAV.map(({ to, label, end }) => (
               <NavLink key={to} to={to} end={end} className={({ isActive }) => cx("app-link", isActive && "is-active")}>
                 {label}
                 {to === "/deployments" && (ready > 0 || busy > 0) && (
-                  <span className="nav-count" title={`${ready} ready${busy ? `, ${busy} starting` : ""}`}>
+                  <span className="nav-count" title={`${ready} 个就绪${busy ? `，${busy} 个启动中` : ""}`}>
                     {busy ? `${ready}+${busy}` : ready}
                   </span>
                 )}
@@ -190,20 +190,20 @@ export function Shell({ children }: { children: ReactNode }) {
           </nav>
           <div className="app-tools">
             <MachineChip />
-            <button onClick={() => setJump(true)} className="quick-jump hidden md:inline-flex" aria-label="Quick navigation (Control or Command K)">
+            <button onClick={() => setJump(true)} className="quick-jump hidden md:inline-flex" aria-label="快速导航（Ctrl 或 ⌘ + K）">
               <Search className="size-3.5" />
               <span className="kbd">⌘K</span>
             </button>
-            <button onClick={toggle} className="toolbar-icon" aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}>
+            <button onClick={toggle} className="toolbar-icon" aria-label={theme === "dark" ? "切换到浅色主题" : "切换到深色主题"}>
               {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
             </button>
-            <button onClick={() => api.logout().then(() => window.location.assign("/login"))} className="toolbar-icon hidden sm:inline-grid" aria-label="Sign out">
+            <button onClick={() => api.logout().then(() => window.location.assign("/login"))} className="toolbar-icon hidden sm:inline-grid" aria-label="退出登录">
               <LogOut className="size-4" />
             </button>
             <Link to="/deploy/new" className="ml-1 hidden sm:block">
               <Button size="sm" variant="primary">
                 <Plus className="size-3.5" />
-                Deploy
+                部署
               </Button>
             </Link>
           </div>
@@ -217,12 +217,12 @@ export function Shell({ children }: { children: ReactNode }) {
       </main>
       <footer className="app-footer">
         <span className="font-mono">KaggleUI {__APP_VERSION__}</span>
-        {overview?.mock && <span className="text-tight">Demo engines: nothing runs on a GPU</span>}
+        {overview?.mock && <span className="text-tight">演示引擎：不会真正使用 GPU</span>}
         <a href="https://github.com/UltraFEmotes/KaggleUI" target="_blank" rel="noreferrer">
-          Source & help ↗
+          源码与帮助 ↗
         </a>
         <button type="button" className="sm:hidden" onClick={() => api.logout().then(() => window.location.assign("/login"))}>
-          Sign out
+          退出登录
         </button>
         <CommunityLinks />
       </footer>

@@ -65,20 +65,20 @@ class Updates:
             pass
         if progress and progress.get("status") in ("installing", "restarting"):
             if self._process and self._process.poll() is not None:
-                progress = {"status": "error", "message": "Update process exited. See System → update log or re-run the install cell."}
+                progress = {"status": "error", "message": "更新进程已退出。请查看 系统 → 更新日志，或重新运行安装单元格。"}
             elif progress.get("pid"):
                 try:
                     process = psutil.Process(progress["pid"])
                     if abs(process.create_time() - progress["process_started_at"]) > .01 or process.status() == psutil.STATUS_ZOMBIE:
                         raise psutil.NoSuchProcess(process.pid)
                 except (psutil.NoSuchProcess, KeyError):
-                    progress = {"status": "error", "message": "The previous update was interrupted. Retry the update or re-run the install cell."}
+                    progress = {"status": "error", "message": "上一次更新被中断。请重试更新或重新运行安装单元格。"}
         latest = self.latest
         return {"current": __version__, "latest": latest.get("version") if latest else None,
                 "available": bool(latest and version(latest["version"]) > version(__version__)),
                 "release_url": latest.get("url") if latest else f"https://github.com/{REPO}/releases",
                 "minimum_supported": self.policy.get("minimum_supported"), "blocked": self.blocked,
-                "message": self.policy.get("message", "This version needs an update before it can run models."),
+                "message": self.policy.get("message", "此版本需要先更新才能运行模型。"),
                 "checked_at": self.checked_at, "error": self.error, "progress": progress}
 
     async def check(self, force: bool = False) -> dict:
@@ -143,13 +143,13 @@ class Updates:
         path = self.folder / "request.json"
         path.write_text(json.dumps(config))
         path.chmod(0o600)
-        (self.folder / "status.json").write_text(json.dumps({"status": "installing", "message": "Downloading the release…"}))
+        (self.folder / "status.json").write_text(json.dumps({"status": "installing", "message": "正在下载新版本…"}))
         env = {**os.environ, "KAGGLEUI_ADMIN_TOKEN": self.state.auth.admin_token,
                "KAGGLEUI_PASSWORD": self.state.auth.password, "KAGGLEUI_API_KEY": self.state.auth.api_key}
         with (self.state.paths.logs / "update.log").open("ab") as log:
             self._process = subprocess.Popen([sys.executable, "-m", "kaggleui.server.updates", str(path)],
                                              env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
-        (self.folder / "status.json").write_text(json.dumps({"status": "installing", "message": "Downloading the release…",
+        (self.folder / "status.json").write_text(json.dumps({"status": "installing", "message": "正在下载新版本…",
                                                             "pid": self._process.pid,
                                                             "process_started_at": psutil.Process(self._process.pid).create_time()}))
         return self.status()
@@ -180,7 +180,7 @@ def _install(path: Path) -> None:
         expected = config.get("digest")
         if expected and expected != "sha256:" + digest.hexdigest():
             raise ValueError("The wheel checksum does not match the GitHub release")
-        progress("installing", "Installing KaggleUI " + config["version"] + "…")
+        progress("installing", "正在安装 KaggleUI " + config["version"] + "…")
         uv = shutil.which("uv")
         command = [uv, "pip", "install", "--python", sys.executable] if uv else [sys.executable, "-m", "pip", "install"]
         subprocess.run([*command, "--upgrade", str(wheel)], check=True)

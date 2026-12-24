@@ -357,12 +357,12 @@ class Probe:
                          "(experimental): the first start compiles XLA graphs and can take 10–30 minutes. "
                          "Ollama, Diffusers, TTS and ASR models need a GPU T4 ×2.")
         elif accel == "cpu":
-            notes.append("No accelerator detected. Turn on a GPU (GPU T4 ×2 recommended) or a TPU in notebook settings.")
+            notes.append("未检测到加速器。请在 Notebook 设置中开启 GPU（推荐 GPU T4 ×2）或 TPU。")
         if any((g.sm or 0) < 70 for g in gpus):
             notes.append("P100 (sm_60): vLLM is unavailable and some recent PyTorch builds dropped support. "
                          "Ollama/GGUF models work best here.")
         if ON_KAGGLE and self._internet is False:
-            notes.append("Internet looks off. Enable it in notebook settings (requires a phone-verified account).")
+            notes.append("网络似乎未开启。请在 Notebook 设置中启用网络（需要已验证手机号的账号）。")
         return notes
 
     def _fake_snapshot(self) -> HardwareProfile:

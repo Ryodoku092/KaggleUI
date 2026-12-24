@@ -162,15 +162,15 @@ export function CopyButton({ text, className, label }: { text: string; className
     <button
       type="button"
       onClick={() => copy(text)}
-      title={copied ? "Copied" : "Copy"}
-      aria-label={label ?? "Copy"}
+      title={copied ? "已复制" : "复制"}
+      aria-label={label ?? "复制"}
       className={cx(
         "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-[12px] text-fg-3 transition-colors hover:bg-panel-3 hover:text-fg",
         className,
       )}
     >
       {copied ? <Check className="size-3.5 text-good" /> : <Copy className="size-3.5" />}
-      {label && <span>{copied ? "Copied" : label}</span>}
+      {label && <span>{copied ? "已复制" : label}</span>}
     </button>
   );
 }
@@ -189,8 +189,8 @@ export function CopyField({ value, secret, label }: { value: string; secret?: bo
             type="button"
             onClick={() => setShown(!shown)}
             className="grid size-7 place-items-center rounded-md text-fg-3 hover:bg-panel-3 hover:text-fg"
-            title={shown ? "Hide" : "Show"}
-            aria-label={shown ? "Hide value" : "Show value"}
+            title={shown ? "隐藏" : "显示"}
+            aria-label={shown ? "隐藏内容" : "显示内容"}
           >
             {shown ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
           </button>
@@ -201,7 +201,7 @@ export function CopyField({ value, secret, label }: { value: string; secret?: bo
   );
 }
 
-const SHORT_VERDICT: Record<Verdict, string> = { best: "Best fit", good: "Fits", tight: "Tight", worst: "Won't fit" };
+const SHORT_VERDICT: Record<Verdict, string> = { best: "最佳适配", good: "可运行", tight: "勉强", worst: "无法运行" };
 const VERDICT_TONE: Record<Verdict, string> = {
   best: "text-good",
   good: "text-good",
@@ -390,7 +390,7 @@ export function Drawer({
       >
         <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-line px-5">
           <div className="min-w-0 truncate text-[13.5px] font-medium text-fg-2">{title}</div>
-          <button onClick={onClose} className="toolbar-icon" title="Close" aria-label="Close">
+          <button onClick={onClose} className="toolbar-icon" title="关闭" aria-label="关闭">
             <X className="size-4" />
           </button>
         </div>

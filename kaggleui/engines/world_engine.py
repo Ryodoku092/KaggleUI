@@ -29,7 +29,7 @@ def recipe_for(spec: DeploymentSpec) -> dict:
     for r in list_recipes():
         if r["name"] == name or r["repo"] == spec.model.id:
             return r
-    raise DeployError(f"No world recipe for {spec.model.id}")
+    raise DeployError(f"{spec.model.id} 没有对应的世界模型配方")
 
 
 async def deploy(spec: DeploymentSpec, ctx: EngineContext) -> tuple[Backend, dict]:
@@ -41,7 +41,7 @@ async def deploy(spec: DeploymentSpec, ctx: EngineContext) -> tuple[Backend, dic
     if not ready.exists() and not recipe.get("adapter") and (src_root / ".git").exists():
         ready.touch()  # retain older, already-installed recipes
     if not ready.exists():
-        ctx.progress("installing", None, f"Cloning {recipe['git']}")
+        ctx.progress("installing", None, f"正在克隆 {recipe['git']}")
         src_root.parent.mkdir(parents=True, exist_ok=True)
         if src_root.exists():
             shutil.rmtree(src_root)

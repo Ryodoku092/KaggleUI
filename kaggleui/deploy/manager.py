@@ -31,7 +31,7 @@ class Deployment:
     served_name: str
     status: str = "queued"
     progress: float | None = None
-    message: str = "Queued"
+    message: str = "排队中"
     error: str | None = None
     gpus: list[int] = field(default_factory=list)
     vram_estimate: int = 0

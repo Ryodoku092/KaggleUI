@@ -219,13 +219,13 @@ async def start_worker(ctx: EngineContext, *, python: str, module: str, model: s
     proc = ManagedProcess(f"{module}-{ctx.dep_id}", cmd, env=ctx.env(extra_env),
                           log_path=ctx.paths.logs / f"{ctx.dep_id}-{module}.log", on_line=on_line)
     ctx.processes.append(proc)
-    ctx.progress("loading", None, f"Loading {label} into memory")
+    ctx.progress("loading", None, f"正在将 {label} 加载到内存")
     await proc.start()
     base = f"http://127.0.0.1:{port}"
     async with httpx.AsyncClient(timeout=5) as c:
         for _ in range(3600):
             if not proc.running:
-                raise DeployError(f"The {label} worker exited: " + " | ".join(list(proc.tail)[-5:]))
+                raise DeployError(f"{label} 工作进程已退出：" + " | ".join(list(proc.tail)[-5:]))
             try:
                 r = await c.get(f"{base}/health")
                 if r.status_code == 200:
@@ -233,11 +233,11 @@ async def start_worker(ctx: EngineContext, *, python: str, module: str, model: s
                     if h.get("stage") == "ready":
                         return proc, base
                     if h.get("stage") == "error":
-                        raise DeployError(f"Loading failed: {h.get('error')}")
+                        raise DeployError(f"加载失败：{h.get('error')}")
             except httpx.HTTPError:
                 pass
             await asyncio.sleep(1)
-    raise DeployError(f"The {label} worker didn't become ready within an hour")
+    raise DeployError(f"{label} 工作进程在一小时内未能就绪")
 
 
 async def deploy(spec: DeploymentSpec, ctx: EngineContext) -> tuple[Backend, dict]:

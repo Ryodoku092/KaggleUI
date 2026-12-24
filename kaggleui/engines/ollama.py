@@ -52,7 +52,7 @@ class OllamaServer:
             if await self.healthy():
                 return self.base
             self.exe = await self._binary(ctx)
-            ctx.progress("installing", None, "Starting Ollama")
+            ctx.progress("installing", None, "正在启动 Ollama")
             env = {
                 "OLLAMA_HOST": f"127.0.0.1:{OLLAMA_PORT}",
                 "OLLAMA_MODELS": os.environ.get("OLLAMA_MODELS", str(ctx.paths.ollama_models)),
@@ -72,7 +72,7 @@ class OllamaServer:
                 if not self.proc.running:
                     raise DeployError("Ollama exited: " + " | ".join(list(self.proc.tail)[-4:]))
                 await asyncio.sleep(0.5)
-            raise DeployError("Ollama didn't start within 60s")
+            raise DeployError("Ollama 在 60 秒内未能启动")
 
     async def _binary(self, ctx: EngineContext) -> str:
         exe = which("ollama", [ctx.paths.bin])
@@ -81,13 +81,13 @@ class OllamaServer:
         if platform.system() != "Linux":
             raise DeployError("Ollama isn't installed. Get it from https://ollama.com/download "
                               "(or start KaggleUI with --mock-engines for UI development).")
-        ctx.progress("installing", None, "Installing Ollama (about 30s)")
+        ctx.progress("installing", None, "正在安装 Ollama（约 30 秒）")
         script = ("command -v zstd >/dev/null 2>&1 || (apt-get update -qq && apt-get install -y -qq zstd) "
                   ">/dev/null 2>&1; curl -fsSL https://ollama.com/install.sh | sh")
         rc = await run_cmd(script, on_line=ctx.log)
         exe = which("ollama", [ctx.paths.bin])
         if rc != 0 or not exe:
-            raise DeployError("Installing Ollama failed. Is Internet enabled in the notebook settings?")
+            raise DeployError("安装 Ollama 失败。请确认 Notebook 设置中已开启网络。")
         return exe
 
     async def stop(self) -> None:
@@ -107,13 +107,13 @@ def model_ref(spec: DeploymentSpec) -> str | None:
 
 
 async def _pull(base: str, ref: str, ctx: EngineContext) -> None:
-    ctx.progress("downloading", 0.0, f"Pulling {ref}")
+    ctx.progress("downloading", 0.0, f"正在拉取 {ref}")
     totals: dict[str, int] = {}
     done: dict[str, int] = {}
     async with httpx.AsyncClient(timeout=httpx.Timeout(connect=10, read=None, write=60, pool=10)) as c:
         async with c.stream("POST", f"{base}/api/pull", json={"model": ref, "stream": True}) as r:
             if r.status_code != 200:
-                raise DeployError(f"Pull failed ({r.status_code}): {(await r.aread()).decode()[:300]}")
+                raise DeployError(f"拉取失败（{r.status_code}）：{(await r.aread()).decode()[:300]}")
             last = 0.0
             async for line in r.aiter_lines():
                 if not line.strip():
@@ -123,7 +123,7 @@ async def _pull(base: str, ref: str, ctx: EngineContext) -> None:
                 except ValueError:
                     continue
                 if ev.get("error"):
-                    raise DeployError(f"Pull failed: {ev['error']}")
+                    raise DeployError(f"拉取失败：{ev['error']}")
                 digest = ev.get("digest")
                 if digest and ev.get("total"):
                     totals[digest] = int(ev["total"])
@@ -137,7 +137,7 @@ async def _pull(base: str, ref: str, ctx: EngineContext) -> None:
                     last = now
                 elif ev.get("status") and not digest:
                     ctx.log(f"ollama: {ev['status']}")
-    ctx.progress("downloading", 1.0, f"Pulled {ref}")
+    ctx.progress("downloading", 1.0, f"已拉取 {ref}")
 
 
 async def deploy(spec: DeploymentSpec, ctx: EngineContext) -> tuple[OpenAIUpstream, dict]:
@@ -148,37 +148,37 @@ async def deploy(spec: DeploymentSpec, ctx: EngineContext) -> tuple[OpenAIUpstre
         await _pull(base, ref, ctx)
     alias = f"kui-{ctx.dep_id}"
     num_ctx = int(spec.options.get("ctx") or 8192)
-    ctx.progress("loading", None, "Creating model with your settings")
+    ctx.progress("loading", None, "正在按你的设置创建模型")
     async with httpx.AsyncClient(timeout=httpx.Timeout(connect=10, read=1800, write=600, pool=10)) as c:
         if ref:
             r = await c.post(f"{base}/api/create", json={
                 "model": alias, "from": ref, "parameters": {"num_ctx": num_ctx}, "stream": False})
             if r.status_code != 200:
-                raise DeployError(f"Couldn't create model: {r.text[:300]}")
+                raise DeployError(f"无法创建模型：{r.text[:300]}")
         else:
             # Attached GGUF on disk: the CLI uploads local files into Ollama's blob store.
             mf = tempfile.NamedTemporaryFile("w", suffix=".Modelfile", delete=False)
             path = spec.model.id
             if any(c in path for c in ('\n', '\r', '"')):
-                raise DeployError("The model path contains unsupported quote or newline characters")
+                raise DeployError("模型路径中包含不支持的引号或换行符")
             mf.write(f'FROM "{path}"\nPARAMETER num_ctx {num_ctx}\n')
             mf.close()
             rc = await run_cmd([server.exe or "ollama", "create", alias, "-f", mf.name],
                                env={"OLLAMA_HOST": base.replace("http://", "")}, on_line=ctx.log)
             os.unlink(mf.name)
             if rc != 0:
-                raise DeployError("ollama create failed for the attached GGUF")
+                raise DeployError("为附加的 GGUF 创建 Ollama 模型失败")
         r = await c.post(f"{base}/api/show", json={"model": alias})
         metadata = r.json() if r.status_code == 200 else {}
         caps = metadata.get("capabilities", [])
         detected = profile(spec.model.id, tags=caps, thinking=metadata.get("thinking"), authoritative=True)
-        ctx.progress("loading", None, "Loading into GPU memory")
+        ctx.progress("loading", None, "正在加载到 GPU 显存")
         if "embedding" in caps and "completion" not in caps:
             r = await c.post(f"{base}/api/embed", json={"model": alias, "input": "warmup", "keep_alive": -1})
         else:
             r = await c.post(f"{base}/api/generate", json={"model": alias, "prompt": "", "keep_alive": -1})
         if r.status_code != 200:
-            raise DeployError(f"Loading failed: {r.text[:300]}")
+            raise DeployError(f"加载失败：{r.text[:300]}")
     info = {"capabilities": caps, "upstream": alias, "ref": ref or spec.model.id, "num_ctx": num_ctx,
             "ollama_version": server.version, **detected}
     return OpenAIUpstream(base, alias, native=frozenset({"anthropic", "ollama"}), profile=detected), info

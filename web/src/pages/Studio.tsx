@@ -21,15 +21,15 @@ function Body({ model, imageModels, admin }: { model: StudioModel; imageModels: 
   if (model.status !== "ready") {
     return (
       <div className="panel p-6">
-        <div className="mb-3 text-[14px]">{model.status === "error" ? "This deployment failed." : model.message}</div>
+        <div className="mb-3 text-[14px]">{model.status === "error" ? "该部署运行失败。" : model.message}</div>
         {model.status !== "error" && <ProgressBar value={model.progress} />}
       </div>
     );
   }
   if (model.runtime === "comfyui") {
     return (
-      <Empty title="This one runs in ComfyUI">
-        Open it from the link above. ComfyUI replaces the built-in image engine.
+      <Empty title="该模型运行在 ComfyUI 中">
+        请通过上方链接打开。ComfyUI 替代了内置的图像引擎。
       </Empty>
     );
   }
@@ -48,7 +48,7 @@ function Body({ model, imageModels, admin }: { model: StudioModel; imageModels: 
     case "audio":
       return <TtsStudio key={model.id} model={model} />;
     case "mesh":
-      return <Empty title="3D checkpoint">Use model details to check this checkpoint’s available runner and downloads.</Empty>;
+      return <Empty title="3D 模型">请在模型详情中查看该模型可用的运行引擎和下载文件。</Empty>;
     case "stt":
       return <SttStudio key={model.id} model={model} />;
   }
@@ -65,29 +65,29 @@ export default function Studio({ admin }: { admin: boolean }) {
 
   return (
     <div>
-      <SectionTitle title="Studio" description="Try your running models: chat, generate images and video, speak and transcribe.">
+      <SectionTitle title="工作台" description="直接体验运行中的模型：对话、生成图像与视频、语音合成与识别。">
         {ifaceUrl && ifaceName && (
           <a href={ifaceUrl} target="_blank" rel="noreferrer">
             <Button>
-              Open {ifaceName} <ExternalLink className="size-3.5" />
+              打开 {ifaceName} <ExternalLink className="size-3.5" />
             </Button>
           </a>
         )}
       </SectionTitle>
 
-      {q.error ? <Empty title="Couldn't load the Studio">{q.error.message}<Button className="mt-4" onClick={() => q.refetch()}>Try again</Button></Empty> : q.isLoading ? <div className="panel h-48 animate-pulse" aria-label="Loading Studio" /> : models.length === 0 ? (
-        <Empty icon={<Sparkles className="size-8" />} title="No models running">
+      {q.error ? <Empty title="工作台加载失败">{q.error.message}<Button className="mt-4" onClick={() => q.refetch()}>重试</Button></Empty> : q.isLoading ? <div className="panel h-48 animate-pulse" aria-label="正在加载工作台" /> : models.length === 0 ? (
+        <Empty icon={<Sparkles className="size-8" />} title="没有运行中的模型">
           {admin ? (
             <>
-              Launch one and it shows up here.
+              启动一个模型后，它会显示在这里。
               <div className="mt-5">
                 <Link to="/deploy/new">
-                  <Button variant="primary">Launch a model</Button>
+                  <Button variant="primary">启动模型</Button>
                 </Link>
               </div>
             </>
           ) : (
-            "The host hasn't started any models yet. This page updates on its own."
+            "主机还没有启动任何模型，此页面会自动更新。"
           )}
         </Empty>
       ) : (
@@ -110,7 +110,7 @@ export default function Studio({ admin }: { admin: boolean }) {
                     <span className="flex items-center gap-1.5 text-[12px] text-fg-3">
                       <span className={cx("dot", m.status === "ready" ? "dot-live" : m.status === "error" ? "dot-bad" : "dot-warn")} />
                       {MODALITY_LABEL[m.modality]}
-                      {m.status !== "ready" && <span className="capitalize">· {m.status}</span>}
+                      {m.status !== "ready" && <span>· {({ queued: "排队中", installing: "安装中", downloading: "下载中", loading: "加载中", error: "失败" } as Record<string, string>)[m.status] ?? m.status}</span>}
                     </span>
                   </span>
                 </button>
@@ -118,7 +118,7 @@ export default function Studio({ admin }: { admin: boolean }) {
             })}
           </div>
           {current && (
-              <Suspense fallback={<div className="panel h-48 animate-pulse" aria-label="Loading workspace" />}><Body
+              <Suspense fallback={<div className="panel h-48 animate-pulse" aria-label="正在加载工作区" />}><Body
               model={current}
               admin={admin}
               imageModels={models.filter((m) => m.modality === "image" && m.status === "ready" && m.runtime !== "comfyui")}

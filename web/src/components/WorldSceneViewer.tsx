@@ -13,22 +13,22 @@ export const worldAssetUrl = (job: string, path: string) => `/_kui/api/studio/wo
 export function WorldSceneViewer({ job, assets }: { job: string; assets: WorldAsset[] }) {
   const host = useRef<HTMLDivElement>(null);
   const reset = useRef<(inside: boolean) => void>(() => {});
-  const [message, setMessage] = useState("Loading scene…");
+  const [message, setMessage] = useState("正在加载场景…");
   const [error, setError] = useState("");
   const signature = assets.map(asset => asset.path).join("|");
   useEffect(() => {
     const mount = host.current!;
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: false }); }
-    catch { setError("This browser could not create a WebGL2 viewer. You can still download the scene."); return; }
-    setError(""); setMessage("Loading scene…");
+    catch { setError("当前浏览器无法创建 WebGL2 查看器，但你仍然可以下载场景文件。"); return; }
+    setError(""); setMessage("正在加载场景…");
     const scene = new THREE.Scene();
     scene.background = new THREE.Color("#11181c");
     const camera = new THREE.PerspectiveCamera(65, 1, 0.001, 10000);
     camera.position.set(0, 1, 4);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.domElement.tabIndex = 0;
-    renderer.domElement.setAttribute("aria-label", "3D world viewer. Drag to look, scroll to zoom, use W A S D to move.");
+    renderer.domElement.setAttribute("aria-label", "3D 世界查看器。拖动旋转视角，滚轮缩放，W A S D 移动。");
     mount.appendChild(renderer.domElement);
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
@@ -123,7 +123,7 @@ export function WorldSceneViewer({ job, assets }: { job: string; assets: WorldAs
         extent = Math.max(1, box.isEmpty() ? 5 : box.getSize(new THREE.Vector3()).length());
         camera.far = Math.max(10000, extent * 20); camera.updateProjectionMatrix();
         fit(assets[0]?.kind === "image"); setMessage("");
-      } catch (err) { if (!disposed) setError(err instanceof Error ? err.message : "Could not load this scene"); }
+      } catch (err) { if (!disposed) setError(err instanceof Error ? err.message : "无法加载此场景"); }
     })();
     return () => {
       disposed = true; cancelAnimationFrame(frame); observer.disconnect(); controls.dispose();
@@ -143,8 +143,8 @@ export function WorldSceneViewer({ job, assets }: { job: string; assets: WorldAs
       {(message || error) && <div className="absolute left-4 right-4 top-4 rounded-lg bg-bg/90 p-3 text-[13px]" role="status">{error || message}</div>}
     </div>
     <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-      <p className="text-[12px] text-fg-3">Drag to look · Scroll to zoom · WASD to move · Q/E for height</p>
-      <div className="flex gap-2"><Button size="sm" variant="ghost" onClick={() => reset.current(false)}>Frame scene</Button><Button size="sm" variant="ghost" onClick={() => reset.current(true)}>Inside view</Button></div>
+      <p className="text-[12px] text-fg-3">拖动环视 · 滚轮缩放 · WASD 移动 · Q/E 升降</p>
+      <div className="flex gap-2"><Button size="sm" variant="ghost" onClick={() => reset.current(false)}>全景视角</Button><Button size="sm" variant="ghost" onClick={() => reset.current(true)}>进入场景</Button></div>
     </div>
   </div>;
 }

@@ -12,13 +12,13 @@ import { OptionsForm } from "../components/ModelDetail";
 import type { Deployment } from "../lib/types";
 
 const STAGES = ["installing", "downloading", "loading", "ready"] as const;
-const STAGE_LABEL: Record<string, string> = { installing: "Install", downloading: "Download", loading: "Load", ready: "Ready" };
+const STAGE_LABEL: Record<string, string> = { installing: "安装", downloading: "下载", loading: "加载", ready: "就绪" };
 
 function Pipeline({ d }: { d: Deployment }) {
   const idx = d.status === "queued" ? -1 : STAGES.indexOf(d.status as (typeof STAGES)[number]);
   const failed = d.status === "error";
   return (
-    <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[12.5px]" aria-label="Deployment progress">
+    <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[12.5px]" aria-label="部署进度">
       {STAGES.map((s, i) => {
         const done = idx > i || d.status === "ready";
         const current = idx === i && d.status !== "ready";
@@ -71,7 +71,7 @@ function Logs({ id }: { id: string }) {
       className="max-h-[340px] overflow-auto rounded-lg border border-line bg-bg px-3 py-2.5 font-mono text-[11px] leading-[1.7] text-fg-2 scroll-thin"
     >
       {lines.length === 0 ? (
-        <span className="text-fg-3">No output yet.</span>
+        <span className="text-fg-3">暂无输出。</span>
       ) : (
         lines.map((l, i) => (
           <div key={i} className={cx("whitespace-pre-wrap break-all", /error|traceback|failed/i.test(l) && "text-worst")}>
@@ -110,7 +110,7 @@ function DeploymentCard({ d, focus }: { d: Deployment; focus: boolean }) {
       if (kind === "stop") await api.stop(d.id);
       else await api.restart(d.id);
     } catch (e) {
-      toast(e instanceof Error ? e.message : "Failed", "error");
+      toast(e instanceof Error ? e.message : "操作失败", "error");
     } finally {
       setBusy(null);
     }
@@ -121,9 +121,9 @@ function DeploymentCard({ d, focus }: { d: Deployment; focus: boolean }) {
     try {
       await api.deploy({ ...d.spec, options });
       setConfigure(false);
-      toast(`Launching ${d.name} with updated settings…`);
+      toast(`正在使用新设置启动 ${d.name}…`);
     } catch (e) {
-      toast(e instanceof Error ? e.message : "Launch failed", "error");
+      toast(e instanceof Error ? e.message : "启动失败", "error");
     } finally { setBusy(null); }
   }
 
@@ -134,33 +134,33 @@ function DeploymentCard({ d, focus }: { d: Deployment; focus: boolean }) {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1">
             <h3 className="text-[17px] font-semibold tracking-[-0.02em]">{d.name}</h3>
-            <CopyButton text={d.name} label="Copy API model name" className="!px-1.5 [&>span]:sr-only" />
+            <CopyButton text={d.name} label="复制 API 模型名称" className="!px-1.5 [&>span]:sr-only" />
           </div>
           <div className="mt-0.5 flex flex-wrap gap-x-2 gap-y-1 text-[12.5px] text-fg-3">
             <span className="font-mono">{d.spec.model.id}</span>
             {d.spec.model.variant && <span className="font-mono">· {d.spec.model.variant}</span>}
-            <span>· {MODALITY_LABEL[d.modality]} on {ENGINE_LABEL[d.spec.model.engine] ?? d.spec.model.engine}</span>
+            <span>· {MODALITY_LABEL[d.modality]} · 引擎 {ENGINE_LABEL[d.spec.model.engine] ?? d.spec.model.engine}</span>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {d.status === "ready" && d.info?.runtime !== "comfyui" && (
             <Link to={`/studio/${d.id}`}>
               <Button size="sm" variant="primary">
-                <Sparkles className="size-3.5" /> Studio
+                <Sparkles className="size-3.5" /> 工作台
               </Button>
             </Link>
           )}
           <Button size="sm" variant="ghost" onClick={() => setShowLogs(!showLogs)}>
-            <ScrollText className="size-3.5" /> Logs
+            <ScrollText className="size-3.5" /> 日志
           </Button>
           {d.status === "error" && <Button size="sm" variant="ghost" onClick={() => { setOptions(d.spec.options ?? {}); setConfigure(true); }}>
-            <SlidersHorizontal className="size-3.5" /> Configure & retry
+            <SlidersHorizontal className="size-3.5" /> 调整并重试
           </Button>}
           <Button size="sm" variant="ghost" busy={busy === "restart"} onClick={() => act("restart")}>
-            <RotateCcw className="size-3.5" /> Restart
+            <RotateCcw className="size-3.5" /> 重启
           </Button>
           <Button size="sm" variant="danger" busy={busy === "stop"} onClick={() => act("stop")}>
-            <Square className="size-3.5" /> {active ? "Cancel" : "Stop"}
+            <Square className="size-3.5" /> {active ? "取消" : "停止"}
           </Button>
         </div>
       </div>
@@ -175,8 +175,8 @@ function DeploymentCard({ d, focus }: { d: Deployment; focus: boolean }) {
                 ? d.gpus.map((g) => `GPU${g}`).join(" + ")
                 : "CPU"}
           </span>
-          {d.vram_estimate > 0 && <span>≈{bytes(d.vram_estimate)} {d.info?.device === "tpu" ? "HBM" : "VRAM"}</span>}
-          {d.ready_at && <span>up {duration(Date.now() / 1000 - d.ready_at)}</span>}
+          {d.vram_estimate > 0 && <span>约 {bytes(d.vram_estimate)} {d.info?.device === "tpu" ? "HBM" : "显存"}</span>}
+          {d.ready_at && <span>已运行 {duration(Date.now() / 1000 - d.ready_at)}</span>}
         </div>
       </div>
 
@@ -188,17 +188,17 @@ function DeploymentCard({ d, focus }: { d: Deployment; focus: boolean }) {
       )}
       {d.status === "error" && (
         <div className="mt-4 rounded-lg border border-worst/30 bg-worst-soft px-3.5 py-2.5 text-[13.5px] leading-relaxed text-fg">
-          <span className="font-medium text-worst">Failed. </span>
+          <span className="font-medium text-worst">失败。</span>
           {d.error}
         </div>
       )}
-      <Drawer open={configure} onClose={() => setConfigure(false)} title={`Retry ${d.name}`}>
+      <Drawer open={configure} onClose={() => setConfigure(false)} title={`重试 ${d.name}`}>
         <div className="space-y-5 p-5">
-          <p className="text-[13px] text-fg-2">Adjust this model’s settings and start a new deployment using its cached download.</p>
+          <p className="text-[13px] text-fg-2">调整该模型的设置，并复用已缓存的下载内容重新部署。</p>
           <OptionsForm item={{ modality: d.modality, source: d.spec.model.source === "curated" ? "hf" : d.spec.model.source,
             engine: d.spec.model.engine, custom_code: /trust_remote_code|custom code|custom Python/i.test(d.error ?? "") }}
             options={options} onChange={setOptions} />
-          <Button variant="primary" busy={busy === "retry"} onClick={retry}>Deploy with these settings</Button>
+          <Button variant="primary" busy={busy === "retry"} onClick={retry}>使用这些设置部署</Button>
         </div>
       </Drawer>
 
@@ -218,11 +218,11 @@ function DeploymentCard({ d, focus }: { d: Deployment; focus: boolean }) {
           ) : iface.status === "error" ? (
             <span className="text-[13px] text-worst">{iface.error}</span>
           ) : (
-            <span className="text-[13px] text-fg-2">{iface.message ?? (d.status === "ready" ? "Starting…" : "Starts once the model is ready")}</span>
+            <span className="text-[13px] text-fg-2">{iface.message ?? (d.status === "ready" ? "正在启动…" : "模型就绪后自动启动")}</span>
           )}
           {iface.share_url && (
             <span className="flex w-full items-center gap-2 font-mono text-[12px]">
-              <span className="readout">share</span>
+              <span className="readout">分享</span>
               <a href={iface.share_url} target="_blank" rel="noreferrer" className="truncate text-fg underline decoration-line-2 underline-offset-4 hover:decoration-fg">
                 {iface.share_url}
               </a>
@@ -250,24 +250,24 @@ export default function Deployments() {
 
   return (
     <div>
-      <SectionTitle title="Deployments" description="Everything installed, loading or running on this machine, with live logs.">
+      <SectionTitle title="部署" description="本机上所有已安装、加载中或运行中的模型，并附带实时日志。">
         <div className="flex flex-wrap gap-2">
           <Button onClick={() => api.preset().then((p) => setPreset(p.cell))} disabled={!deps.length}>
-            <FileCode2 className="size-4" /> Export launch cell
+            <FileCode2 className="size-4" /> 导出启动单元格
           </Button>
           <Link to="/deploy/new">
             <Button variant="primary">
-              <Plus className="size-4" /> New
+              <Plus className="size-4" /> 新建部署
             </Button>
           </Link>
         </div>
       </SectionTitle>
       {deps.length === 0 ? (
-        <Empty icon={<Sparkles className="size-8" />} title="Nothing running yet">
-          Launch a model and it shows up here with live install, download and load progress.
+        <Empty icon={<Sparkles className="size-8" />} title="还没有运行中的模型">
+          启动一个模型后，它会显示在这里，并实时展示安装、下载和加载进度。
           <div className="mt-5">
             <Link to="/deploy/new">
-              <Button variant="primary">Launch a model</Button>
+              <Button variant="primary">启动模型</Button>
             </Link>
           </div>
         </Empty>
@@ -278,19 +278,19 @@ export default function Deployments() {
           ))}
         </div>
       )}
-      <Drawer open={preset !== null} onClose={() => setPreset(null)} title="Launch cell" width={720}>
+      <Drawer open={preset !== null} onClose={() => setPreset(null)} title="启动单元格" width={720}>
         <div className="space-y-4 p-5">
           <p className="text-[14px] text-fg-2">
-            Paste this into a Kaggle notebook cell to recreate this exact setup without clicking. It's ideal for <b>Save Version → Save & Run All</b> runs that keep going for up to 12 hours while your browser is closed.
+            把下面的代码粘贴到 Kaggle Notebook 单元格中，无需手动点击即可还原当前配置。它很适合 <b>Save Version → Save & Run All</b>，可以在浏览器关闭后持续运行最长 12 小时。
           </p>
           <div className="relative">
             <pre className="max-h-[60vh] overflow-auto rounded-lg border border-line bg-bg p-4 font-mono text-[11.5px] leading-relaxed scroll-thin">{preset}</pre>
             <div className="absolute right-2 top-2">
-              <CopyButton text={preset ?? ""} label="Copy" />
+              <CopyButton text={preset ?? ""} label="复制" />
             </div>
           </div>
           <p className="text-[13px] text-fg-3">
-            Add a <code className="font-mono">KAGGLEUI_NOTIFY_URL</code> secret (an ntfy.sh topic or Discord webhook) to get the new link pushed to your phone when it starts.
+            添加 <code className="font-mono">KAGGLEUI_NOTIFY_URL</code> Secret（ntfy.sh 主题或 Discord Webhook），启动时会把新链接推送到你的手机。
           </p>
         </div>
       </Drawer>

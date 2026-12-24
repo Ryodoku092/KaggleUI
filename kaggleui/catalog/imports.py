@@ -70,7 +70,7 @@ class ModelImports:
             try:
                 job = json.loads(path.read_text())
                 if job["status"] in ACTIVE:
-                    job.update(status="cancelled", message="Download interrupted by server restart")
+                    job.update(status="cancelled", message="下载因服务端重启而中断")
                     path.write_text(json.dumps(job))
                 self.jobs[job["id"]] = job
             except (OSError, ValueError, KeyError):
@@ -124,7 +124,7 @@ class ModelImports:
         try:
             abliterate = job.get("kind") == "abliterate"
             async with (self._gpu if abliterate else self._sem):
-                job.update(status="downloading", message="Starting download" if not abliterate else "Starting")
+                job.update(status="downloading", message="正在开始下载" if not abliterate else "正在开始")
                 self._save(job)
 
                 def on_line(line: str) -> None:
@@ -149,7 +149,7 @@ class ModelImports:
                     raise ValueError(answer["error"])
                 job.update(status="complete", progress=1, models=answer["models"], message=answer["message"])
         except asyncio.CancelledError:
-            job.update(status="cancelled", progress=None, message="Cancelled")
+            job.update(status="cancelled", progress=None, message="已取消")
         except Exception as exc:
             job.update(status="error", progress=None, message=str(exc))
         finally:
@@ -168,7 +168,7 @@ class ModelImports:
             await asyncio.gather(task, return_exceptions=True)
             # A queued task can be cancelled before its coroutine starts.
             if job["status"] in ACTIVE:
-                job.update(status="cancelled", message="Download cancelled", progress=None)
+                job.update(status="cancelled", message="下载已取消", progress=None)
                 self._save(job)
         return job
 

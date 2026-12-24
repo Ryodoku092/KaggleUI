@@ -25,10 +25,9 @@ from .model_support import model_config
 
 async def deploy(spec: DeploymentSpec, ctx: EngineContext) -> tuple[OpenAIUpstream, dict]:
     if ctx.hw.accelerator == "tpu":
-        raise DeployError("SGLang has no Kaggle TPU backend (its TPU support needs the separate sglang-jax "
-                          "runtime). Switch the accelerator to GPU T4 ×2, or use vLLM, which runs on the TPU.")
+        raise DeployError("SGLang 没有 Kaggle TPU 后端（其 TPU 支持需要单独的 sglang-jax 运行时）。请将加速器切换为 GPU T4 ×2，或改用支持 TPU 的 vLLM。")
     if (ctx.hw.min_sm or 0) < 75:
-        raise DeployError("SGLang needs a T4 (sm_75) or newer GPU. Use the Ollama or Transformers engine instead.")
+        raise DeployError("SGLang 需要 T4（sm_75）或更新的 GPU，请改用 Ollama 或 Transformers 引擎。")
     if spec.model.source == "attached":
         path = spec.model.id
     else:
@@ -65,13 +64,13 @@ async def deploy(spec: DeploymentSpec, ctx: EngineContext) -> tuple[OpenAIUpstre
     proc = ManagedProcess(f"sglang-{ctx.dep_id}", cmd, env=ctx.env(),
                           log_path=ctx.paths.logs / f"{ctx.dep_id}-sglang.log", on_line=ctx.log)
     ctx.processes.append(proc)
-    ctx.progress("loading", None, "Starting SGLang (loading weights + warming up)")
+    ctx.progress("loading", None, "正在启动 SGLang（加载权重并预热）")
     await proc.start()
     base = f"http://127.0.0.1:{port}"
     async with httpx.AsyncClient(timeout=10) as c:
         for _ in range(1800):
             if not proc.running:
-                raise DeployError("SGLang exited: " + " | ".join(list(proc.tail)[-5:]))
+                raise DeployError("SGLang 已退出：" + " | ".join(list(proc.tail)[-5:]))
             try:
                 r = await c.get(f"{base}/health")
                 if r.status_code == 200:
@@ -83,6 +82,6 @@ async def deploy(spec: DeploymentSpec, ctx: EngineContext) -> tuple[OpenAIUpstre
                 pass
             await asyncio.sleep(1)
         else:
-            raise DeployError("SGLang didn't become ready within 30 minutes")
+            raise DeployError("SGLang 在 30 分钟内未能就绪")
     return OpenAIUpstream(base, ctx.served_name, template_thinking=True, profile=detected), {
         "port": port, "tensor_parallel": tp, "path": path, "device": "gpu", **detected}

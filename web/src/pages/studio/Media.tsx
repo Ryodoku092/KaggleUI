@@ -43,7 +43,7 @@ export function ImagePick({ file, onFile, label }: { file: File | null; onFile: 
         </div>
       ) : (
         <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-line-2 px-3 py-3 text-[13px] text-fg-2 hover:border-fg-3 hover:text-fg">
-          <ImagePlus className="size-4" /> Choose an image (optional)
+          <ImagePlus className="size-4" /> 选择图片（可选）
           <input type="file" accept="image/*" className="hidden" onChange={(e) => onFile(e.target.files?.[0] ?? null)} />
         </label>
       )}
@@ -85,7 +85,7 @@ export function ImageStudio({ model }: { model: StudioModel }) {
       const seconds = Math.round((performance.now() - t0) / 100) / 10;
       setResults((r) => [...data.data.map((d: { b64_json: string }) => ({ src: `data:image/png;base64,${d.b64_json}`, prompt, seconds })), ...r]);
     } catch (e) {
-      toast(e instanceof Error ? e.message : "Generation failed", "error");
+      toast(e instanceof Error ? e.message : "生成失败", "error");
     } finally {
       setBusy(false);
     }
@@ -94,32 +94,32 @@ export function ImageStudio({ model }: { model: StudioModel }) {
   return (
     <div className="grid gap-4 lg:grid-cols-[380px_minmax(0,1fr)]">
       <div className="panel space-y-4 p-4">
-        <Field label="Prompt">
-          <Textarea rows={4} value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="A lighthouse on a basalt cliff at blue hour, film grain"
+        <Field label="提示词">
+          <Textarea rows={4} value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="蓝调时刻玄武岩悬崖上的灯塔，胶片颗粒感"
             onKeyDown={(e) => e.key === "Enter" && (e.metaKey || e.ctrlKey) && generate()} />
         </Field>
-        <Field label="Negative prompt">
-          <Input value={negative} onChange={(e) => setNegative(e.target.value)} placeholder="blurry, low quality" />
+        <Field label="反向提示词">
+          <Input value={negative} onChange={(e) => setNegative(e.target.value)} placeholder="模糊、低质量" />
         </Field>
-        <Slider label="Steps" value={steps} min={1} max={60} onChange={setSteps} />
-        <Slider label="Guidance" value={guidance} min={0} max={15} step={0.5} onChange={setGuidance} format={(v) => v.toFixed(1)} />
+        <Slider label="步数" value={steps} min={1} max={60} onChange={setSteps} />
+        <Slider label="引导系数" value={guidance} min={0} max={15} step={0.5} onChange={setGuidance} format={(v) => v.toFixed(1)} />
         <div className="grid grid-cols-3 gap-2">
-          <Field label="Size">
+          <Field label="尺寸">
             <Select value={size} onChange={(e) => setSize(e.target.value)}>
               {[...new Set([size, ...SIZES])].map((s) => <option key={s}>{s}</option>)}
             </Select>
           </Field>
-          <Field label="Seed">
-            <Input value={seed} onChange={(e) => setSeed(e.target.value.replace(/\D/g, ""))} placeholder="random" />
+          <Field label="随机种子">
+            <Input value={seed} onChange={(e) => setSeed(e.target.value.replace(/\D/g, ""))} placeholder="随机" />
           </Field>
-          <Field label="Images">
+          <Field label="生成数量">
             <Select value={n} onChange={(e) => setN(Number(e.target.value))}>
               {[1, 2, 3, 4].map((v) => <option key={v}>{v}</option>)}
             </Select>
           </Field>
         </div>
         <Button variant="primary" size="lg" className="w-full" busy={busy} onClick={generate} disabled={!prompt.trim()}>
-          <Wand2 className="size-4" /> Generate
+          <Wand2 className="size-4" /> 生成
         </Button>
         {busy && <Elapsed since={started} />}
       </div>
@@ -128,7 +128,7 @@ export function ImageStudio({ model }: { model: StudioModel }) {
           <div className="panel grid h-full min-h-[360px] place-items-center p-8 text-center text-fg-3">
             <div>
               <div className="display text-[40px]">{model.name}</div>
-              <p className="mt-1 text-[13.5px]">Images show up here. Ctrl/⌘+Enter generates.</p>
+              <p className="mt-1 text-[13.5px]">生成的图片会显示在这里，按 Ctrl/⌘+Enter 可快速生成。</p>
             </div>
           </div>
         ) : (
@@ -138,7 +138,7 @@ export function ImageStudio({ model }: { model: StudioModel }) {
                 <img src={r.src} alt={r.prompt} className="w-full" />
                 <figcaption className="flex items-center gap-2 px-3 py-2 text-[12px] text-fg-2">
                   <span className="min-w-0 flex-1 truncate">{r.prompt}</span>
-                  <span className="font-mono text-[10.5px] text-fg-3">{r.seconds}s</span>
+                  <span className="font-mono text-[10.5px] text-fg-3">{r.seconds} 秒</span>
                   <a href={r.src} download={`kaggleui-${Date.now()}.png`} className="text-fg-2 hover:text-fg">
                     <Download className="size-3.5" />
                   </a>
@@ -173,31 +173,31 @@ export interface Segment {
 }
 
 const KEYS: { key: string; label: string; hint: string }[] = [
-  { key: "forward", label: "W", hint: "forward" },
-  { key: "left", label: "A", hint: "strafe left" },
-  { key: "back", label: "S", hint: "back" },
-  { key: "right", label: "D", hint: "strafe right" },
-  { key: "jump", label: "␣", hint: "jump" },
-  { key: "sprint", label: "⇧", hint: "sprint" },
-  { key: "attack", label: "LMB", hint: "attack / mine" },
-  { key: "use", label: "RMB", hint: "use / place" },
+  { key: "forward", label: "W", hint: "前进" },
+  { key: "left", label: "A", hint: "向左平移" },
+  { key: "back", label: "S", hint: "后退" },
+  { key: "right", label: "D", hint: "向右平移" },
+  { key: "jump", label: "␣", hint: "跳跃" },
+  { key: "sprint", label: "⇧", hint: "疾跑" },
+  { key: "attack", label: "LMB", hint: "攻击 / 挖掘" },
+  { key: "use", label: "RMB", hint: "使用 / 放置" },
 ];
 
 export function ActionBuilder({ segments, onChange }: { segments: Segment[]; onChange: (s: Segment[]) => void }) {
   const [frames, setFrames] = useState(4);
   const add = (s: Omit<Segment, "frames">) => onChange([...segments, { ...s, frames }]);
   const look: { cam: [number, number]; icon: typeof ArrowLeft; label: string }[] = [
-    { cam: [0, -0.5], icon: ArrowLeft, label: "look left" },
-    { cam: [-0.5, 0], icon: ArrowUp, label: "look up" },
-    { cam: [0.5, 0], icon: ArrowDown, label: "look down" },
-    { cam: [0, 0.5], icon: ArrowRight, label: "look right" },
+    { cam: [0, -0.5], icon: ArrowLeft, label: "向左看" },
+    { cam: [-0.5, 0], icon: ArrowUp, label: "向上看" },
+    { cam: [0.5, 0], icon: ArrowDown, label: "向下看" },
+    { cam: [0, 0.5], icon: ArrowRight, label: "向右看" },
   ];
   return (
     <div className="space-y-3">
       <div className="flex items-baseline justify-between">
-        <span className="readout">Controls → timeline</span>
+        <span className="readout">操作 → 时间线</span>
         <label className="flex items-center gap-2 whitespace-nowrap text-[12px] text-fg-2">
-          frames per press
+          每次按键帧数
           <Select value={frames} onChange={(e) => setFrames(Number(e.target.value))} className="h-8 w-16 px-2 text-[12px]">
             {[2, 4, 8, 12, 16].map((f) => <option key={f}>{f}</option>)}
           </Select>
@@ -218,7 +218,7 @@ export function ActionBuilder({ segments, onChange }: { segments: Segment[]; onC
         ))}
       </div>
       <div className="flex min-h-10 flex-wrap gap-1.5 rounded-lg border border-line bg-bg p-2">
-        {segments.length === 0 && <span className="text-[12px] text-fg-3">Press controls to build an action sequence (idle → walk forward).</span>}
+        {segments.length === 0 && <span className="text-[12px] text-fg-3">点击按键组合动作序列（例如：待机 → 前进）。</span>}
         {segments.map((s, i) => (
           <span key={i} className="inline-flex items-center gap-1 rounded-md bg-panel-3 py-0.5 pl-2 pr-1 font-mono text-[11px]">
             {s.label} ×{s.frames}
@@ -239,13 +239,13 @@ export async function runVideoJob(
 ): Promise<string> {
   const res = await gateway.post("/v1/videos", body);
   const v = await res.json();
-  onProgress({ id: v.id, progress: 0, message: v.start_frame_model ? `First frame painted with ${v.start_frame_model}` : "Queued" });
+  onProgress({ id: v.id, progress: 0, message: v.start_frame_model ? `首帧已由 ${v.start_frame_model} 生成` : "排队中" });
   for (;;) {
     await new Promise((r) => setTimeout(r, 1500));
     const s = await (await gateway.get(`/v1/videos/${v.id}`)).json();
     onProgress({ id: v.id, progress: (s.progress ?? 0) / 100, message: s.message ?? s.status });
     if (s.status === "completed") break;
-    if (s.status === "failed") throw new Error(s.error?.message ?? "Generation failed");
+    if (s.status === "failed") throw new Error(s.error?.message ?? "生成失败");
   }
   const blob = await (await gateway.get(`/v1/videos/${v.id}/content`)).blob();
   return URL.createObjectURL(blob);
@@ -269,7 +269,7 @@ export function VideoStudio({ model }: { model: StudioModel }) {
       const url = await runVideoJob(body, setJob);
       setVideos((vs) => [{ url, prompt }, ...vs]);
     } catch (e) {
-      toast(e instanceof Error ? e.message : "Generation failed", "error");
+      toast(e instanceof Error ? e.message : "生成失败", "error");
     } finally {
       setJob(null);
     }
@@ -278,20 +278,20 @@ export function VideoStudio({ model }: { model: StudioModel }) {
   return (
     <div className="grid gap-4 lg:grid-cols-[400px_minmax(0,1fr)]">
       <div className="panel space-y-4 p-4">
-        <Field label="Prompt">
-          <Textarea rows={4} value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="A red fox trotting through fresh snow, golden hour, slow motion" />
+        <Field label="提示词">
+          <Textarea rows={4} value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="一只红狐小跑穿过新雪，黄金时刻，慢动作" />
         </Field>
-        <ImagePick file={image} onFile={setImage} label="Start image (image-to-video models)" />
-        <Slider label="Frames" value={frames} min={9} max={161} onChange={setFrames} />
-        <Slider label="Steps" value={steps} min={1} max={60} onChange={setSteps} />
-        <Field label="Seed">
-          <Input value={seed} onChange={(e) => setSeed(e.target.value.replace(/\D/g, ""))} placeholder="random" />
+        <ImagePick file={image} onFile={setImage} label="起始图片（图生视频模型）" />
+        <Slider label="帧数" value={frames} min={9} max={161} onChange={setFrames} />
+        <Slider label="步数" value={steps} min={1} max={60} onChange={setSteps} />
+        <Field label="随机种子">
+          <Input value={seed} onChange={(e) => setSeed(e.target.value.replace(/\D/g, ""))} placeholder="随机" />
         </Field>
         <Button variant="primary" size="lg" className="w-full" busy={!!job} onClick={generate} disabled={!!job || (!prompt.trim() && !image)}>
-          <Wand2 className="size-4" /> Generate
+          <Wand2 className="size-4" /> 生成
         </Button>
         {job && <JobProgress job={job} />}
-        <p className="text-[12px] text-fg-3">Video is slow on T4s: a few minutes per clip at default settings.</p>
+        <p className="text-[12px] text-fg-3">T4 上生成视频较慢，默认设置下每段约需几分钟。</p>
       </div>
       <ClipList videos={videos} placeholder={model.name} />
     </div>
@@ -316,7 +316,7 @@ export function ClipList({ videos, placeholder }: { videos: { url: string; promp
       <div className="panel grid h-full min-h-[360px] place-items-center p-8 text-center text-fg-3">
         <div>
           <div className="display text-[40px]">{placeholder}</div>
-          <p className="mt-1 text-[13.5px]">Clips show up here.</p>
+          <p className="mt-1 text-[13.5px]">生成的视频会显示在这里。</p>
         </div>
       </div>
     );
@@ -327,7 +327,7 @@ export function ClipList({ videos, placeholder }: { videos: { url: string; promp
         <figure key={v.url} className="panel overflow-hidden animate-[rise_.35s_ease_both]">
           <video src={v.url} controls autoPlay={i === 0} loop className="w-full bg-black" />
           <figcaption className="flex items-center gap-2 px-3 py-2 text-[12px] text-fg-2">
-            {v.frame && <img src={v.frame} alt="Starting frame" title="Starting frame" className="h-8 rounded border border-line" />}
+            {v.frame && <img src={v.frame} alt="起始帧" title="起始帧" className="h-8 rounded border border-line" />}
             <span className="min-w-0 flex-1 truncate">{v.prompt}</span>
             <a href={v.url} download={`kaggleui-${Date.now()}.mp4`} className="hover:text-fg">
               <Download className="size-3.5" />
@@ -367,7 +367,7 @@ export function TtsStudio({ model }: { model: StudioModel }) {
       setVoices(d.voices ?? []);
       setVoiceInfo(d);
       setVoice((v) => d.voices?.includes(v) ? v : d.voices?.[0] || "");
-    }).catch(error => { if (!cancelled) setVoiceError(error instanceof Error ? error.message : "Could not load voice choices."); });
+    }).catch(error => { if (!cancelled) setVoiceError(error instanceof Error ? error.message : "无法加载音色列表。"); });
     return () => { cancelled = true; };
   }, [model.name, isAudio]);
 
@@ -379,7 +379,7 @@ export function TtsStudio({ model }: { model: StudioModel }) {
       const blob = await res.blob();
       setClips((c) => [{ url: URL.createObjectURL(blob), text, voice, format: blob.type.includes("wav") ? "wav" : format }, ...c]);
     } catch (e) {
-      toast(e instanceof Error ? e.message : "Audio generation failed", "error");
+      toast(e instanceof Error ? e.message : "音频生成失败", "error");
     } finally {
       setBusy(false);
     }
@@ -388,35 +388,35 @@ export function TtsStudio({ model }: { model: StudioModel }) {
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
       <div className="panel space-y-4 p-4">
-        <Field label={isAudio ? "Audio prompt" : "Text"}>
-          <Textarea rows={8} value={text} onChange={(e) => setText(e.target.value)} placeholder={model.adapter === "midasheng" ? "Describe an audio scene, music, effects or speech. Use <|caption|>, <|asr|>, <|speech|> for structured prompts." : isAudio ? "Describe the music, sounds or ambience to generate." : "Type something to hear it."} />
+        <Field label={isAudio ? "音频提示词" : "文本"}>
+          <Textarea rows={8} value={text} onChange={(e) => setText(e.target.value)} placeholder={model.adapter === "midasheng" ? "描述音频场景、音乐、音效或语音。结构化提示可使用 <|caption|>、<|asr|>、<|speech|>。" : isAudio ? "描述想要生成的音乐、声音或环境氛围。" : "输入任意文字，听听它的声音。"} />
         </Field>
         {!isAudio && voiceInfo.note && <p className="text-[12px] leading-relaxed text-fg-2">{voiceInfo.note}</p>}
         {!isAudio && voiceError && <p role="alert" className="text-[12px] text-tight">{voiceError}</p>}
-        {!isAudio && (voiceInfo.supports_reference || model.engine === "chatterbox" || model.adapter?.startsWith("vibevoice")) && <Field label="Reference voice (optional)" hint="Upload an audio clip to guide the speaker’s voice.">
+        {!isAudio && (voiceInfo.supports_reference || model.engine === "chatterbox" || model.adapter?.startsWith("vibevoice")) && <Field label="参考音色（可选）" hint="上传一段音频，用它的音色来引导合成声音。">
           <div className="flex items-center gap-2"><Input type="file" accept="audio/*" onChange={e => setReference(e.target.files?.[0] ?? null)} />
-            {reference && <Button variant="ghost" size="sm" onClick={() => setReference(null)}>Clear</Button>}</div>
+            {reference && <Button variant="ghost" size="sm" onClick={() => setReference(null)}>清除</Button>}</div>
         </Field>}
         <div className={isAudio ? "max-w-xs" : "grid gap-3 sm:grid-cols-3"}>
-          {!isAudio && <Field label="Voice">
+          {!isAudio && <Field label="音色">
             <Select value={voice} onChange={(e) => setVoice(e.target.value)} disabled={voices.length <= 1}>
-              {voices.length ? voices.map((v) => <option key={v} value={v}>{voiceInfo.mode === "speakers" ? `Speaker ${v}` : v === "default" ? voiceInfo.mode === "single" ? "Fixed speaker" : voiceInfo.mode === "reference" ? "Default / reference voice" : "Model default" : v}</option>) : <option value="">{voiceInfo.mode === "prompt" ? "Prompt controlled" : "No voice list available"}</option>}
+              {voices.length ? voices.map((v) => <option key={v} value={v}>{voiceInfo.mode === "speakers" ? `说话人 ${v}` : v === "default" ? voiceInfo.mode === "single" ? "固定说话人" : voiceInfo.mode === "reference" ? "默认 / 参考音色" : "模型默认" : v}</option>) : <option value="">{voiceInfo.mode === "prompt" ? "由提示词控制" : "暂无可用音色列表"}</option>}
             </Select>
           </Field>}
-          {!isAudio && <Slider label="Speed" value={speed} min={0.5} max={2} step={0.05} onChange={setSpeed} format={(v) => `${v.toFixed(2)}×`} />}
-          <Field label="Format">
+          {!isAudio && <Slider label="语速" value={speed} min={0.5} max={2} step={0.05} onChange={setSpeed} format={(v) => `${v.toFixed(2)}×`} />}
+          <Field label="格式">
             <Select value={format} onChange={(e) => setFormat(e.target.value)}>
               {["mp3", "wav", "flac", "opus"].map((f) => <option key={f}>{f}</option>)}
             </Select>
           </Field>
         </div>
         <Button variant="primary" size="lg" busy={busy} onClick={speak} disabled={!text.trim()}>
-          <Wand2 className="size-4" /> {isAudio ? "Generate audio" : "Speak"}
+          <Wand2 className="size-4" /> {isAudio ? "生成音频" : "朗读"}
         </Button>
       </div>
       <div className="space-y-2">
         {clips.length === 0 ? (
-          <div className="panel p-6 text-center text-[13.5px] text-fg-3">Generated audio shows up here.</div>
+          <div className="panel p-6 text-center text-[13.5px] text-fg-3">生成的音频会显示在这里。</div>
         ) : (
           clips.map((c, i) => (
             <div key={c.url} className="panel p-3 animate-[rise_.3s_ease_both]">
@@ -485,7 +485,7 @@ export function SttStudio({ model }: { model: StudioModel }) {
       recorder.current = rec;
       setRecording(true);
     } catch {
-      toast("Microphone access was blocked", "error");
+      toast("麦克风权限被拒绝", "error");
     }
   }
 
@@ -501,7 +501,7 @@ export function SttStudio({ model }: { model: StudioModel }) {
       const res = await gateway.form(task === "translate" ? "/v1/audio/translations" : "/v1/audio/transcriptions", form);
       setResult(await res.json());
     } catch (e) {
-      toast(e instanceof Error ? e.message : "Transcription failed", "error");
+      toast(e instanceof Error ? e.message : "转写失败", "error");
     } finally {
       setBusy(false);
     }
@@ -513,13 +513,13 @@ export function SttStudio({ model }: { model: StudioModel }) {
         <div className="grid grid-cols-2 gap-2">
           <label className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-line-2 px-3 py-5 text-center text-[13px] text-fg-2 hover:border-fg-3 hover:text-fg">
             <Upload className="size-5" />
-            Upload audio
+            上传音频
             <input type="file" accept="audio/*,video/*" className="hidden" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
           </label>
           <button onClick={toggleRecord}
             className={cx("flex flex-col items-center gap-2 rounded-xl border px-3 py-5 text-[13px]", recording ? "border-worst bg-worst-soft text-worst" : "border-dashed border-line-2 text-fg-2 hover:border-fg-3 hover:text-fg")}>
             {recording ? <Square className="size-5" /> : <Mic className="size-5" />}
-            {recording ? "Stop recording" : "Record"}
+            {recording ? "停止录音" : "开始录音"}
           </button>
         </div>
         {file && (
@@ -529,34 +529,34 @@ export function SttStudio({ model }: { model: StudioModel }) {
           </div>
         )}
         <div className="grid grid-cols-2 gap-2">
-          <Field label="Language">
-            <Input value={language} onChange={(e) => setLanguage(e.target.value)} placeholder="auto" />
+          <Field label="语言">
+            <Input value={language} onChange={(e) => setLanguage(e.target.value)} placeholder="自动检测" />
           </Field>
-          <Field label="Task">
+          <Field label="任务">
             <Select value={task} onChange={(e) => setTask(e.target.value as typeof task)}>
-              <option value="transcribe">Transcribe</option>
-              <option value="translate">Translate to English</option>
+              <option value="transcribe">转写原文</option>
+              <option value="translate">翻译为英文</option>
             </Select>
           </Field>
         </div>
         <Button variant="primary" size="lg" className="w-full" busy={busy} onClick={run} disabled={!file}>
-          Transcribe
+          开始转写
         </Button>
       </div>
       <div className="panel min-h-[360px] p-5">
         {!result ? (
-          <div className="grid h-full place-items-center text-center text-[13.5px] text-fg-3">The transcript shows up here.</div>
+          <div className="grid h-full place-items-center text-center text-[13.5px] text-fg-3">转写结果会显示在这里。</div>
         ) : (
           <div className="animate-[rise_.3s_ease_both]">
             <div className="mb-3 flex flex-wrap items-center gap-3">
-              <span className="readout">Transcript</span>
+              <span className="readout">转写文本</span>
               {result.language && <span className="font-mono text-[11px] text-fg-3">{result.language}</span>}
               {result.duration ? <span className="font-mono text-[11px] text-fg-3">{result.duration.toFixed(1)}s</span> : null}
               <span className="ml-auto">
-                <CopyButton text={result.text} label="Copy" />
+                <CopyButton text={result.text} label="复制" />
               </span>
             </div>
-            <p className="mb-5 text-[15px] leading-relaxed">{result.text || <span className="text-fg-3">(no speech detected)</span>}</p>
+            <p className="mb-5 text-[15px] leading-relaxed">{result.text || <span className="text-fg-3">（未检测到语音）</span>}</p>
             {result.segments && result.segments.length > 1 && (
               <div className="space-y-1 border-t border-line pt-4">
                 {result.segments.map((s, i) => (

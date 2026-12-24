@@ -41,7 +41,7 @@ async def hf_download(ctx: EngineContext, repo_id: str, allow_patterns: list[str
     cache = out_dir if convert else repo_cache_dir(repo_id)
     start_size = dir_size(cache)
     ctx.progress("downloading", 0.0 if expected_size else None,
-                 f"Downloading {repo_id}" + (f" ({human_bytes(expected_size)})" if expected_size else ""))
+                 f"正在下载 {repo_id}" + (f"（{human_bytes(expected_size)}）" if expected_size else ""))
     ctx.log(f"Downloading {repo_id} → {cache}" + (" (fp32 weights stored as BF16)" if convert else ""))
 
     # A thread keeps downloading after its asyncio task is cancelled and blocks
@@ -66,7 +66,7 @@ async def hf_download(ctx: EngineContext, repo_id: str, allow_patterns: list[str
                     got = max(dir_size(cache) - start_size, got)
                     frac = min(got / expected_size, 0.99)
                     ctx.progress("downloading", frac,
-                                 f"Downloading {repo_id}: {human_bytes(got)} / {human_bytes(expected_size)}")
+                                 f"正在下载 {repo_id}：{human_bytes(got)} / {human_bytes(expected_size)}")
                     last_report = time.monotonic()
             await proc.wait()
             result = json.loads(result_file.read_text()) if result_file.exists() else {
@@ -79,13 +79,13 @@ async def hf_download(ctx: EngineContext, repo_id: str, allow_patterns: list[str
             name, message = result.get("type", "DownloadError"), result["error"]
             if "Gated" in name or "401" in message or "403" in message:
                 raise DeployError(
-                    f"{repo_id} is gated. Accept its license at https://huggingface.co/{repo_id}, add your Hugging "
-                    "Face token in KaggleUI (Access & API → Keys & tokens), then restart this deployment.")
+                    f"{repo_id} 是受限模型。请先在 https://huggingface.co/{repo_id} 同意许可协议，"
+                    "并在 KaggleUI 中添加 Hugging Face Token（访问与 API → 密钥与令牌），然后重新启动部署。")
             if "RepositoryNotFound" in name or "404" in message:
-                raise DeployError(f"Model {repo_id} wasn't found on Hugging Face")
-            raise DeployError(f"Download failed: {name}: {message}")
+                raise DeployError(f"在 Hugging Face 上找不到模型 {repo_id}")
+            raise DeployError(f"下载失败：{name}：{message}")
         path = result["path"]
-    ctx.progress("downloading", 1.0, f"Downloaded {repo_id}")
+    ctx.progress("downloading", 1.0, f"已下载 {repo_id}")
     return path
 
 

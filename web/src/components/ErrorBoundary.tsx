@@ -23,18 +23,17 @@ export class ErrorBoundary extends Component<{ children: ReactNode; resetKey?: s
       <div className="panel mx-auto mt-6 max-w-xl p-6">
         <div className="mb-2 flex items-center gap-2 text-worst">
           <TriangleAlert className="size-4" />
-          <span className="readout text-worst">This page hit an error</span>
+          <span className="readout text-worst">页面出错了</span>
         </div>
         <p className="mb-3 text-[14px] text-fg-2">
-          If you just updated KaggleUI, the old server may still be running. In the notebook, re-run the KaggleUI cell. It
-          restarts the server.
+          如果你刚更新过 KaggleUI，旧服务端可能仍在运行。请在 Notebook 中重新运行 KaggleUI 单元格，它会重启服务端。
         </p>
         <pre className="mb-4 overflow-x-auto rounded-lg border border-line bg-bg p-3 font-mono text-[11.5px] text-fg-3">{String(this.state.error.message || this.state.error)}</pre>
         <button
           onClick={() => location.reload()}
           className="inline-flex h-10 items-center gap-2 rounded-lg border border-line-2 bg-panel-2 px-4 text-sm hover:border-fg-3"
         >
-          <RotateCcw className="size-4" /> Reload
+          <RotateCcw className="size-4" /> 刷新页面
         </button>
       </div>
     );

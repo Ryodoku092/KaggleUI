@@ -40,26 +40,26 @@ export const MODALITY_ICON: Record<Modality, typeof MessageSquare> = {
 };
 
 const TYPES: { m: Modality; blurb: string; engines: string; experimental?: boolean }[] = [
-  { m: "text", blurb: "Chat, code, reasoning, embeddings.", engines: "Ollama · vLLM · Transformers" },
-  { m: "image", blurb: "Text-to-image diffusion models.", engines: "Diffusers · ComfyUI" },
-  { m: "video", blurb: "Text or image to short clips.", engines: "Diffusers", experimental: true },
-  { m: "tts", blurb: "Natural voices, some with cloning.", engines: "Kokoro · Chatterbox · Transformers" },
-  { m: "audio", blurb: "Generate music, sound effects and audio scenes.", engines: "MusicGen · MiDashengLM-Gen", experimental: true },
-  { m: "mesh", blurb: "Discover image and text to 3D checkpoints.", engines: "TRELLIS · Hunyuan3D · TripoSR" },
-  { m: "stt", blurb: "Transcribe and translate audio.", engines: "faster-whisper · Transformers" },
-  { m: "world", blurb: "Action-conditioned generated worlds.", engines: "Recipes (Oasis, Matrix-Game)", experimental: true },
+  { m: "text", blurb: "对话、代码、推理与向量嵌入。", engines: "Ollama · vLLM · Transformers" },
+  { m: "image", blurb: "文生图扩散模型。", engines: "Diffusers · ComfyUI" },
+  { m: "video", blurb: "文本或图像生成短视频。", engines: "Diffusers", experimental: true },
+  { m: "tts", blurb: "自然语音合成，部分支持音色克隆。", engines: "Kokoro · Chatterbox · Transformers" },
+  { m: "audio", blurb: "生成音乐、音效与音频场景。", engines: "MusicGen · MiDashengLM-Gen", experimental: true },
+  { m: "mesh", blurb: "探索图生 3D 与文生 3D 模型。", engines: "TRELLIS · Hunyuan3D · TripoSR" },
+  { m: "stt", blurb: "音频转写与翻译。", engines: "faster-whisper · Transformers" },
+  { m: "world", blurb: "由动作驱动的生成式世界模型。", engines: "配方（Oasis、Matrix-Game）", experimental: true },
 ];
 
 type Iface = NonNullable<DeploymentSpec["interface"]>;
 
 function interfaceOptions(m: Modality): { value: Iface; title: string; desc: string; icon: ReactNode; badge?: string }[] {
   const opts: { value: Iface; title: string; desc: string; icon: ReactNode; badge?: string }[] = [
-    { value: "studio", title: "KaggleUI Studio", desc: "Built-in playground. Streams over WebSockets, so it works through any tunnel.", icon: <LayoutDashboard className="size-4" />, badge: "default" },
-    { value: "gradio", title: "Gradio", desc: "Auto-generated Gradio app, with an optional public gradio.live link.", icon: <AppWindow className="size-4" /> },
+    { value: "studio", title: "KaggleUI 工作台", desc: "内置操作面板，通过 WebSocket 流式传输，在任何隧道下都能正常使用。", icon: <LayoutDashboard className="size-4" />, badge: "默认" },
+    { value: "gradio", title: "Gradio", desc: "自动生成 Gradio 应用，可选创建 gradio.live 公网链接。", icon: <AppWindow className="size-4" /> },
   ];
-  if (m === "text") opts.push({ value: "openwebui", title: "Open WebUI", desc: "Full ChatGPT-style app: chat history, RAG, files. First start takes a few minutes.", icon: <Blocks className="size-4" /> });
-  if (m === "image" || m === "video") opts.push({ value: "comfyui", title: "ComfyUI", desc: "Node workflows plus ComfyUI-Manager. Replaces the diffusers engine; no /v1/images API.", icon: <Workflow className="size-4" /> });
-  opts.push({ value: "none", title: "API only", desc: "No UI, just the endpoints.", icon: <Plug className="size-4" /> });
+  if (m === "text") opts.push({ value: "openwebui", title: "Open WebUI", desc: "完整的 ChatGPT 风格应用：聊天记录、RAG、文件上传。首次启动需要几分钟。", icon: <Blocks className="size-4" /> });
+  if (m === "image" || m === "video") opts.push({ value: "comfyui", title: "ComfyUI", desc: "节点式工作流并内置 ComfyUI-Manager。会替换 diffusers 引擎，且不提供 /v1/images API。", icon: <Workflow className="size-4" /> });
+  opts.push({ value: "none", title: "仅 API", desc: "不提供界面，只开放接口。", icon: <Plug className="size-4" /> });
   return opts;
 }
 
@@ -100,7 +100,7 @@ function Step({
           <span className={cx("block text-[16px] font-semibold", !active && !done && "text-fg-3")}>{title}</span>
           {!active && summary && <span className="mt-0.5 block truncate text-[13px] text-fg-2">{summary}</span>}
         </span>
-        {!active && done && <span className="text-[12.5px] text-fg-3 hover:text-fg">Change</span>}
+        {!active && done && <span className="text-[12.5px] text-fg-3 hover:text-fg">修改</span>}
       </button>
       {active && <div className="border-t border-line px-5 pb-5 pt-5 animate-[rise_.3s_ease_both]">{children}</div>}
     </section>
@@ -171,10 +171,10 @@ export default function Launch() {
         options: { ...(choice.spec.options ?? {}), ...(iface === "gradio" && share ? { gradio_share: true } : {}) },
       };
       const dep = await api.deploy(spec);
-      toast(`Launching ${dep.name}…`);
+      toast(`正在启动 ${dep.name}…`);
       nav(`/deployments#${dep.id}`);
     } catch (e) {
-      toast(e instanceof Error ? e.message : "Launch failed", "error");
+      toast(e instanceof Error ? e.message : "启动失败", "error");
     } finally {
       setBusy(false);
     }
@@ -183,13 +183,13 @@ export default function Launch() {
   return (
     <div>
       <SectionTitle
-        title="New deployment"
-        description="Pick a model and how you want to reach it. KaggleUI checks it against this machine, then installs, downloads and starts it."
+        title="新建部署"
+        description="选择模型以及使用方式。KaggleUI 会先按本机配置评估，然后自动安装、下载并启动。"
       />
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_288px]">
         <div className="space-y-3">
-          <Step n={1} title="Model type" summary={MODALITY_LABEL[modality]} active={step === 0} done={step > 0} onEdit={() => setStep(0)}>
+          <Step n={1} title="模型类型" summary={MODALITY_LABEL[modality]} active={step === 0} done={step > 0} onEdit={() => setStep(0)}>
             <div className="grid gap-2 sm:grid-cols-2">
               {TYPES.map(({ m, blurb, engines, experimental }) => {
                 const Icon = MODALITY_ICON[m];
@@ -216,7 +216,7 @@ export default function Launch() {
                     <span className="mt-2 text-[11px] text-fg-3">{engines}</span>
                     {experimental && (
                       <span className="absolute right-3 top-3 text-[10px] text-tight">
-                        Experimental
+                        实验性
                       </span>
                     )}
                   </button>
@@ -227,7 +227,7 @@ export default function Launch() {
 
           <Step
             n={2}
-            title="Pick a model"
+            title="选择模型"
             summary={choice ? `${choice.item.name}${choice.spec.model.variant ? ` · ${choice.spec.model.variant}` : ""}` : undefined}
             active={step === 1}
             done={!!choice && step > 1}
@@ -238,13 +238,13 @@ export default function Launch() {
 
           <Step
             n={3}
-            title="Interface & exposure"
+            title="界面与公网访问"
             summary={`${ifaceLabel} · ${overview?.tunnels.find((t) => t.provider === exposure)?.label ?? exposure.replace("_", " ")}`}
             active={step === 2}
             done={step > 2}
             onEdit={() => choice && setStep(2)}
           >
-            <div className="readout mb-2">Interface</div>
+            <div className="readout mb-2">交互界面</div>
             <div className="grid gap-2 md:grid-cols-2">
               {interfaceOptions(modality).map((o) => (
                 <OptionCard
@@ -261,23 +261,23 @@ export default function Launch() {
             </div>
             {iface === "gradio" && (
               <div className="mt-3">
-                <Toggle checked={share} onChange={setShare} label="Also create a gradio.live share link" hint="Gradio's own public relay. It streams well; the link expires after 72h." />
+                <Toggle checked={share} onChange={setShare} label="同时创建 gradio.live 分享链接" hint="Gradio 自带的公网中继，流式体验较好；链接 72 小时后过期。" />
               </div>
             )}
-            <div className="readout mb-2 mt-6">Public URL</div>
+            <div className="readout mb-2 mt-6">公网访问</div>
             <ExposurePicker value={exposure} onChange={setExposure} />
             <div className="mt-5 flex justify-end">
               <Button variant="primary" onClick={() => setStep(3)}>
-                Continue
+                继续
               </Button>
             </div>
           </Step>
 
-          <Step n={4} title="Access" summary={locked ? "Password-locked" : "Open to anyone with the link"} active={step === 3} done={step > 3} onEdit={() => choice && setStep(3)}>
+          <Step n={4} title="访问控制" summary={locked ? "密码保护" : "任何拿到链接的人都能访问"} active={step === 3} done={step > 3} onEdit={() => choice && setStep(3)}>
             <AccessForm enabled={locked} onChange={setLocked} />
             <div className="mt-5 flex justify-end">
               <Button variant="primary" onClick={() => setStep(4)}>
-                Continue
+                继续
               </Button>
             </div>
           </Step>
@@ -285,7 +285,7 @@ export default function Launch() {
           <Step
             n={5}
             title="API"
-            summary={apiState.enabled ? `${surfaces.join(" + ") || "no surfaces"}${apiState.require_key ? " · key required" : " · no key"}` : "Off"}
+            summary={apiState.enabled ? `${surfaces.join(" + ") || "未开放" }${apiState.require_key ? " · 需要密钥" : " · 无需密钥"}` : "关闭"}
             active={step === 4}
             done={step > 4}
             onEdit={() => choice && setStep(4)}
@@ -300,39 +300,39 @@ export default function Launch() {
         {/* Build sheet */}
         <aside className="panel sticky top-6 p-5">
           <div className="mb-3 flex items-center justify-between">
-            <span className="text-[14px] font-semibold">Deployment summary</span>
+            <span className="text-[14px] font-semibold">部署摘要</span>
             <span className="font-mono text-[10px] text-fg-3">{overview?.system.accelerator_label}</span>
           </div>
-          <SheetRow label="Type">{MODALITY_LABEL[modality]}</SheetRow>
-          <SheetRow label="Model">{choice ? choice.item.name : <span className="text-fg-3">not chosen</span>}</SheetRow>
-          {choice?.spec.model.variant && <SheetRow label="Variant">{choice.spec.model.variant}</SheetRow>}
-          {choice && <SheetRow label="Engine">{ENGINE_LABEL[choice.spec.model.engine ?? ""] ?? choice.item.engine_label ?? choice.spec.model.engine}</SheetRow>}
+          <SheetRow label="类型">{MODALITY_LABEL[modality]}</SheetRow>
+          <SheetRow label="模型">{choice ? choice.item.name : <span className="text-fg-3">未选择</span>}</SheetRow>
+          {choice?.spec.model.variant && <SheetRow label="变体">{choice.spec.model.variant}</SheetRow>}
+          {choice && <SheetRow label="引擎">{ENGINE_LABEL[choice.spec.model.engine ?? ""] ?? choice.item.engine_label ?? choice.spec.model.engine}</SheetRow>}
           {choice && (
             <div className="border-b border-dashed border-line py-3">
               <div className="mb-2 flex items-baseline justify-between">
-                <span className="readout">Footprint</span>
-                <span className="font-mono text-[11px] text-fg-2">{bytes(choice.item.size)} download</span>
+                <span className="readout">磁盘占用</span>
+                <span className="font-mono text-[11px] text-fg-2">下载 {bytes(choice.item.size)}</span>
               </div>
               <FitGauge fit={choice.item.fit} devices={devices} />
             </div>
           )}
-          <SheetRow label="Interface">{ifaceLabel}</SheetRow>
-          <SheetRow label="URL">{exposure === "cloudflare" ? "Quick tunnel" : exposure === "cloudflare_named" ? "Named tunnel" : exposure === "ngrok" ? "ngrok" : "Local only"}</SheetRow>
-          <SheetRow label="Password">{locked ? "On" : "Off"}</SheetRow>
-          <SheetRow label="API">{apiState.enabled ? surfaces.join(", ") || "none" : "Off"}</SheetRow>
+          <SheetRow label="界面">{ifaceLabel}</SheetRow>
+          <SheetRow label="公网地址">{exposure === "cloudflare" ? "快速隧道" : exposure === "cloudflare_named" ? "命名隧道" : exposure === "ngrok" ? "ngrok" : "仅本地"}</SheetRow>
+          <SheetRow label="密码">{locked ? "开启" : "关闭"}</SheetRow>
+          <SheetRow label="API">{apiState.enabled ? surfaces.join(", ") || "无" : "关闭"}</SheetRow>
           <Button variant="primary" size="lg" className="mt-5 w-full" disabled={!choice} busy={busy} onClick={launch}>
-            Launch model <ArrowRight className="size-4" />
+            启动模型 <ArrowRight className="size-4" />
           </Button>
-          {!choice && <p className="mt-2 text-center text-[12px] text-fg-3">Pick a model to launch.</p>}
+          {!choice && <p className="mt-2 text-center text-[12px] text-fg-3">请先选择一个模型。</p>}
         </aside>
       </div>
 
-      <Drawer open={!!open} onClose={() => setOpen(null)} title={open ? `${MODALITY_LABEL[open.modality]} model` : ""}>
+      <Drawer open={!!open} onClose={() => setOpen(null)} title={open ? `${MODALITY_LABEL[open.modality]}模型` : ""}>
         {open && (
           <ModelDetail
             key={open.key}
             item={open}
-            actionLabel="Use this model"
+            actionLabel="使用此模型"
             onAction={(c) => {
               setChoice(c);
               setOpen(null);

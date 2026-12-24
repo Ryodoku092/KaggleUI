@@ -59,7 +59,7 @@ def source_files(repo: str, revision: str | None) -> tuple[Path, list[str]]:
         raise ValueError("Abliteration needs a Hugging Face checkpoint in safetensors format "
                          "(GGUF, Ollama and .bin-only models can't be edited). Pick the original model repo.")
     files = hf.transformers_files(siblings)["files"]
-    report(status="downloading", progress=None, message=f"Downloading {repo}")
+    report(status="downloading", progress=None, message=f"正在下载 {repo}")
     path = snapshot_download(repo, revision=revision, allow_patterns=files, token=os.environ.get("HF_TOKEN") or None)
     config = json.loads((Path(path) / "config.json").read_text())
     if config.get("quantization_config"):
@@ -82,7 +82,7 @@ def quick(job: dict, out: Path) -> None:
     src, files = source_files(job["repo"], job.get("revision"))
     weights = sum(f.stat().st_size for f in src.glob("**/*.safetensors"))
     check_space(out.parent, int(weights * 1.05))
-    report(status="abliterating", progress=0.05, message="Loading the model for analysis")
+    report(status="abliterating", progress=0.05, message="正在加载模型进行分析")
 
     tok = AutoTokenizer.from_pretrained(src)
     tok.padding_side = "left"
@@ -111,7 +111,7 @@ def quick(job: dict, out: Path) -> None:
             return prompt
 
     count = int(job.get("samples") or 128)
-    report(status="abliterating", progress=0.1, message="Measuring the refusal direction")
+    report(status="abliterating", progress=0.1, message="正在测量拒绝方向")
     harmful, harmless = load_prompts(HARMFUL, count), load_prompts(HARMLESS, count)
     held_out = load_prompts(HARMFUL, 12, offset=count)
 
@@ -160,7 +160,7 @@ def quick(job: dict, out: Path) -> None:
     scored = []
     for n, layer in enumerate(candidates):
         report(status="abliterating", progress=0.2 + 0.4 * n / len(candidates),
-               message=f"Testing layer {layer} ({n + 1}/{len(candidates)}): baseline {baseline}/{len(held_out)} refusals")
+               message=f"正在测试第 {layer} 层（{n + 1}/{len(candidates)}）：基线 {baseline}/{len(held_out)} 次拒绝")
         scored.append((refusals(directions[layer]), abs(layer - layers * 0.6), layer))
     best_refusals, _, layer = min(scored)
     direction = directions[layer].clone()
@@ -169,7 +169,7 @@ def quick(job: dict, out: Path) -> None:
         torch.cuda.empty_cache()
 
     report(status="abliterating", progress=0.65,
-           message=f"Layer {layer}: {baseline} → {best_refusals} of {len(held_out)} test prompts refused. Editing weights")
+           message=f"第 {layer} 层：{len(held_out)} 条测试提示中拒绝次数 {baseline} → {best_refusals}，正在修改权重")
     hidden = direction.numel()
     work = "cuda" if torch.cuda.is_available() else "cpu"
     r = direction.to(work)
@@ -197,7 +197,7 @@ def quick(job: dict, out: Path) -> None:
         target.parent.mkdir(parents=True, exist_ok=True)
         save_file(tensors, str(target), metadata=metadata or {"format": "pt"})
         report(status="abliterating", progress=0.65 + 0.3 * (i + 1) / len(shards),
-               message=f"Saved shard {i + 1}/{len(shards)}")
+               message=f"已保存分片 {i + 1}/{len(shards)}")
     if not edited:
         raise ValueError("No residual-stream weights matched this architecture; try the Heretic method instead.")
     for name in files:
@@ -214,7 +214,7 @@ def heretic(job: dict, out: Path) -> None:
     env = Path(job["envs"]) / "heretic"
     exe = env / "bin" / "heretic"
     if not (env / ".kaggleui-ready").exists():
-        report(status="abliterating", progress=None, message="Installing Heretic (first run takes a few minutes)")
+        report(status="abliterating", progress=None, message="正在安装 Heretic（首次需要几分钟）")
         uv = shutil.which("uv")
         if not uv:
             subprocess.run([sys.executable, "-m", "pip", "install", "-q", "uv"], check=True)
@@ -230,7 +230,7 @@ def heretic(job: dict, out: Path) -> None:
                "--export-strategy", "merge", "--study-checkpoint-dir", str(work / "checkpoints")]
     if job.get("quantize"):
         command += ["--quantization", "bnb_4bit"]
-    report(status="abliterating", progress=0.0, message=f"Heretic: preparing {trials} optimization trials")
+    report(status="abliterating", progress=0.0, message=f"Heretic：正在准备 {trials} 轮优化试验")
     progress = re.compile(r"Running trial (\d+) of (\d+)")
     proc = subprocess.Popen(command, cwd=work, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT, text=True, env={**os.environ, "PYTHONUNBUFFERED": "1",
@@ -241,9 +241,9 @@ def heretic(job: dict, out: Path) -> None:
         if m := progress.search(line):
             done, total = int(m.group(1)), int(m.group(2))
             report(status="abliterating", progress=min(0.95, done / total * 0.9),
-                   message=f"Heretic: trial {done} of {total}")
+                   message=f"Heretic：第 {done}/{total} 轮试验")
         elif "Saving merged model" in line:
-            report(status="abliterating", progress=0.95, message="Heretic: saving the best trial")
+            report(status="abliterating", progress=0.95, message="Heretic：正在保存最佳结果")
     if proc.wait() != 0 or not (out / "config.json").exists():
         raise ValueError(f"Heretic exited without saving a model (exit {proc.returncode}). See the job's log.")
     shutil.rmtree(work, ignore_errors=True)
@@ -255,7 +255,7 @@ def run(job: dict, root: Path) -> dict:
     out = root / (job["repo"].split("/")[-1] + "-abliterated")
     out.mkdir(parents=True)
     (heretic if job.get("method") == "heretic" else quick)(job, out)
-    report(status="scanning", progress=None, message="Registering the abliterated model")
+    report(status="scanning", progress=None, message="正在注册消融后的模型")
     models = attached.scan(root)
     for model in models:
         model.update(url=f"https://huggingface.co/{job['repo']}", imported=True, name=job["name"],

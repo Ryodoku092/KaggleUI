@@ -45,7 +45,7 @@ def parse_args(extra: Callable[[argparse.ArgumentParser], None] | None = None) -
 class WorkerState:
     def __init__(self) -> None:
         self.stage = "loading"
-        self.message = "Loading model"
+        self.message = "正在加载模型"
         self.error: str | None = None
         self.obj: Any = None
         self.info: dict = {}
@@ -139,7 +139,7 @@ class JobStore:
 
     def submit(self, payload: dict) -> str:
         job_id = "job_" + uuid.uuid4().hex[:16]
-        self.jobs[job_id] = {"id": job_id, "status": "queued", "progress": 0.0, "message": "Queued",
+        self.jobs[job_id] = {"id": job_id, "status": "queued", "progress": 0.0, "message": "排队中",
                              "error": None, "result": None, "created": time.time(), "payload": payload}
         self.q.put(job_id)
         return job_id

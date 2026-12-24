@@ -17,33 +17,33 @@ export default function Models() {
 
   return (
     <div>
-      <SectionTitle title="Models" description="Live from Hugging Face and Ollama. Every model is sized against this machine's GPUs, memory and disk before you download it.">
-        <Button onClick={() => nav("/imports")}>Import from URL</Button>
+      <SectionTitle title="模型" description="实时来自 Hugging Face 与 Ollama。每个模型在下载前都会按本机 GPU、内存和磁盘评估是否装得下。">
+        <Button onClick={() => nav("/imports")}>从 URL 导入</Button>
       </SectionTitle>
       <ModelBrowser modality={modality} onModality={setModality} onOpen={setOpen} />
-      <Drawer open={!!open} onClose={() => setOpen(null)} title={open ? `${MODALITY_LABEL[open.modality]} model` : ""}>
+      <Drawer open={!!open} onClose={() => setOpen(null)} title={open ? `${MODALITY_LABEL[open.modality]}模型` : ""}>
         {open && (
           <ModelDetail
             key={open.key}
             item={open}
             busy={busy}
-            actionLabel="Deploy now"
+            actionLabel="立即部署"
             onImport={url => nav("/imports", { state: { url } })}
             onAction={async (c) => {
               setBusy(true);
               try {
                 const dep = await api.deploy({ ...c.spec, interface: "studio" });
-                toast(`Launching ${dep.name}…`);
+                toast(`正在启动 ${dep.name}…`);
                 nav(`/deployments#${dep.id}`);
               } catch (e) {
-                toast(e instanceof Error ? e.message : "Deploy failed", "error");
+                toast(e instanceof Error ? e.message : "部署失败", "error");
               } finally {
                 setBusy(false);
               }
             }}
             secondary={(c) => (
               <Button variant="ghost" onClick={() => nav("/deploy/new", { state: { choice: c } })}>
-                Customize…
+                自定义…
               </Button>
             )}
           />

@@ -64,7 +64,7 @@ async def pip_install(ctx: EngineContext, requirements: list[str], *, python: st
     async with _lock(key):
         if key in _done:
             return
-        ctx.progress("installing", None, f"Installing {label}: {', '.join(todo)}")
+        ctx.progress("installing", None, f"正在安装 {label}：{', '.join(todo)}")
         uv = shutil.which("uv")
         if uv:
             cmd = [uv, "pip", "install", "--python", py, *todo]
@@ -72,7 +72,7 @@ async def pip_install(ctx: EngineContext, requirements: list[str], *, python: st
             cmd = [py, "-m", "pip", "install", "-q", "--disable-pip-version-check", *todo]
         rc = await run_cmd(cmd, on_line=ctx.log)
         if rc != 0:
-            raise DeployError(f"Installing {label} failed (exit {rc}). See the logs for details.")
+            raise DeployError(f"安装 {label} 失败（退出码 {rc}），详情请查看日志。")
         importlib.invalidate_caches()
         _done.add(key)
 
@@ -82,7 +82,7 @@ async def pip_upgrade(ctx: EngineContext, requirements: list[str], *, python: st
     """Install the newest available version even when an older one already satisfies the engine."""
     py = python or sys.executable
     async with _lock(f"pip-upgrade:{py}"):
-        ctx.progress("installing", None, f"Installing {label}")
+        ctx.progress("installing", None, f"正在安装 {label}")
         uv = shutil.which("uv")
         if uv:
             cmd = [uv, "pip", "install", "--upgrade", "--python", py, *requirements]
@@ -90,7 +90,7 @@ async def pip_upgrade(ctx: EngineContext, requirements: list[str], *, python: st
             cmd = [py, "-m", "pip", "install", "-q", "--upgrade", "--disable-pip-version-check", *requirements]
         rc = await run_cmd(cmd, on_line=ctx.log)
         if rc != 0:
-            raise DeployError(f"Installing {label} failed (exit {rc}). See the logs for details.")
+            raise DeployError(f"安装 {label} 失败（退出码 {rc}），详情请查看日志。")
         importlib.invalidate_caches()
 
 
@@ -100,7 +100,7 @@ async def pip_uninstall(ctx: EngineContext, packages: list[str], *, python: str 
     cmd = [uv, "pip", "uninstall", "--python", py, *packages] if uv else [py, "-m", "pip", "uninstall", "-y", *packages]
     ctx.progress("installing", None, f"Removing {', '.join(packages)}")
     if await run_cmd(cmd, on_line=ctx.log) != 0:
-        raise DeployError(f"Removing {', '.join(packages)} failed. See the logs for details.")
+        raise DeployError(f"移除 {', '.join(packages)} 失败，详情请查看日志。")
     importlib.invalidate_caches()
 
 
@@ -109,16 +109,16 @@ async def ensure_uv(ctx: EngineContext) -> str:
     if uv:
         return uv
     async with _lock("uv"):
-        ctx.progress("installing", None, "Installing uv (fast Python package manager)")
+        ctx.progress("installing", None, "正在安装 uv（高速 Python 包管理器）")
         rc = await run_cmd([sys.executable, "-m", "pip", "install", "-q", "uv"], on_line=ctx.log)
         if rc != 0:
-            raise DeployError("Couldn't install uv")
+            raise DeployError("无法安装 uv")
         uv = shutil.which("uv")
         if not uv:
             cand = Path(sys.executable).parent / "uv"
             uv = str(cand) if cand.exists() else None
         if not uv:
-            raise DeployError("uv installed but not found on PATH")
+            raise DeployError("uv 已安装但在 PATH 中找不到")
         return uv
 
 
@@ -132,18 +132,18 @@ async def ensure_venv(ctx: EngineContext, name: str, requirements: list[str], *,
         if marker.exists() and marker.read_text() == "\n".join(requirements):
             return str(py)
         uv = await ensure_uv(ctx)
-        ctx.progress("installing", None, f"Creating isolated environment for {label or name}")
+        ctx.progress("installing", None, f"正在为 {label or name} 创建独立环境")
         if not py.exists():
             cmd = [uv, "venv", str(venv), "--python", python, "--seed"]
             if system_site_packages:
                 cmd.append("--system-site-packages")
             rc = await run_cmd(cmd, on_line=ctx.log)
             if rc != 0:
-                raise DeployError(f"Couldn't create the {name} environment")
-        ctx.progress("installing", None, f"Installing {label or name} (first time only, can take a few minutes)")
+                raise DeployError(f"无法创建 {name} 运行环境")
+        ctx.progress("installing", None, f"正在安装 {label or name}（仅首次需要，可能需要几分钟）")
         rc = await run_cmd([uv, "pip", "install", "--python", str(py), *requirements], on_line=ctx.log)
         if rc != 0:
-            raise DeployError(f"Installing {label or name} failed (exit {rc}). See the logs.")
+            raise DeployError(f"安装 {label or name} 失败（退出码 {rc}），详情请查看日志。")
         marker.write_text("\n".join(requirements))
         return str(py)
 
@@ -159,7 +159,7 @@ async def apt_install(ctx: EngineContext, packages: list[str]) -> None:
     async with _lock(key):
         if key in _done:
             return
-        ctx.progress("installing", None, f"Installing system packages: {', '.join(todo)}")
+        ctx.progress("installing", None, f"正在安装系统依赖：{', '.join(todo)}")
         await run_cmd(f"(apt-get install -y -qq {' '.join(todo)} || (apt-get update -qq && apt-get install -y -qq "
                       f"{' '.join(todo)})) >/dev/null 2>&1", on_line=ctx.log)
         _done.add(key)

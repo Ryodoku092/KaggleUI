@@ -40,7 +40,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     }
     if (res.status === 405 || (res.status === 404 && path.startsWith("/_kui/api/") && msg === "Not Found")) {
       // An endpoint this page knows about but the running server doesn't: the server is outdated.
-      msg = "The KaggleUI server is older than this page. In the notebook, re-run the KaggleUI cell (it restarts the server).";
+      msg = "KaggleUI 服务端版本比当前页面旧。请在 Notebook 中重新运行 KaggleUI 单元格（它会重启服务端）。";
     }
     throw new ApiError(res.status, msg);
   }

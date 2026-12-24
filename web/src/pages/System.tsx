@@ -7,15 +7,15 @@ import { bytes, cx, duration } from "../lib/format";
 import { useLive } from "../lib/live";
 
 const SECRET_HELP: Record<string, string> = {
-  HF_TOKEN: "Gated Hugging Face models (FLUX, Llama, SD 3.5…)",
-  NGROK_AUTHTOKEN: "ngrok tunnels with real-time streaming",
-  NGROK_DOMAIN: "Your free static ngrok domain",
-  CF_TUNNEL_TOKEN: "Cloudflare named tunnel",
-  CF_TUNNEL_HOSTNAME: "Hostname for the named tunnel",
-  KAGGLEUI_PASSWORD: "Fixed access password",
-  KAGGLEUI_ADMIN_TOKEN: "Fixed admin token",
-  KAGGLEUI_API_KEY: "Fixed API key",
-  KAGGLEUI_NOTIFY_URL: "Push the URL to ntfy.sh or a Discord webhook",
+  HF_TOKEN: "受限的 Hugging Face 模型（FLUX、Llama、SD 3.5 等）",
+  NGROK_AUTHTOKEN: "ngrok 隧道，支持实时流式输出",
+  NGROK_DOMAIN: "免费的 ngrok 静态域名",
+  CF_TUNNEL_TOKEN: "Cloudflare 命名隧道",
+  CF_TUNNEL_HOSTNAME: "命名隧道的主机名",
+  KAGGLEUI_PASSWORD: "固定的访问密码",
+  KAGGLEUI_ADMIN_TOKEN: "固定的管理员 Token",
+  KAGGLEUI_API_KEY: "固定的 API Key",
+  KAGGLEUI_NOTIFY_URL: "把访问地址推送到 ntfy.sh 或 Discord Webhook",
 };
 
 export default function System() {
@@ -25,7 +25,7 @@ export default function System() {
   const devices = s.gpus.length ? s.gpus : s.tpus ?? [];
   return (
     <div>
-      <SectionTitle title={s.accelerator_label} description={`${s.platform}. Hardware, storage, session time and the secrets KaggleUI can see.`} />
+      <SectionTitle title={s.accelerator_label} description={`${s.platform}。硬件、存储、会话时间以及 KaggleUI 能读取到的 Secrets。`} />
       <UpdateNotice full />
       {s.notes.length > 0 && (
         <div className="mb-4 space-y-2">
@@ -38,9 +38,9 @@ export default function System() {
       )}
       <div className="grid gap-4 lg:grid-cols-3">
         <section className="panel min-w-0 p-5 lg:col-span-2">
-          <div className="readout mb-4">Accelerators</div>
+          <div className="readout mb-4">加速器</div>
           {devices.length === 0 ? (
-            <p className="text-fg-2">No GPU or TPU detected.</p>
+            <p className="text-fg-2">未检测到 GPU 或 TPU。</p>
           ) : (
             <div className="grid gap-5 sm:grid-cols-2">
               {devices.map((g) => (
@@ -58,26 +58,26 @@ export default function System() {
             <div>
               <div className="mb-2 flex items-center gap-2">
                 <Cpu className="size-4 text-fg-2" />
-                <span className="readout">CPU & RAM</span>
+                <span className="readout">CPU 与内存</span>
               </div>
               <LedMeter value={(s.ram_total - s.ram_available) / s.ram_total} segments={28} className="h-2.5" />
               <div className="mt-1.5 flex justify-between font-mono text-[11px] text-fg-2">
                 <span>
                   {bytes(s.ram_total - s.ram_available)} / {bytes(s.ram_total)}
                 </span>
-                <span>{s.cpu_count} cores</span>
+                <span>{s.cpu_count} 核</span>
               </div>
             </div>
             <div>
               <div className="mb-2 flex items-center gap-2">
                 {s.internet ? <Wifi className="size-4 text-signal" /> : <WifiOff className="size-4 text-worst" />}
-                <span className="readout">Session</span>
+                <span className="readout">会话</span>
               </div>
               <div className="space-y-1 font-mono text-[12px] text-fg-2">
-                <div className="flex justify-between"><span>elapsed</span><span>{duration(s.session_elapsed)}</span></div>
-                <div className="flex justify-between"><span>≈ remaining</span><span>{duration(s.session_remaining)}</span></div>
-                <div className="flex justify-between"><span>run type</span><span>{s.run_type ?? "—"}</span></div>
-                <div className="flex justify-between"><span>internet</span><span>{s.internet ? "on" : "off"}</span></div>
+                <div className="flex justify-between"><span>已运行</span><span>{duration(s.session_elapsed)}</span></div>
+                <div className="flex justify-between"><span>约剩余</span><span>{duration(s.session_remaining)}</span></div>
+                <div className="flex justify-between"><span>运行类型</span><span>{s.run_type ?? "—"}</span></div>
+                <div className="flex justify-between"><span>互联网</span><span>{s.internet ? "已开启" : "未开启"}</span></div>
               </div>
             </div>
           </div>
@@ -86,14 +86,14 @@ export default function System() {
         <section className="panel min-w-0 p-5">
           <div className="mb-4 flex items-center gap-2">
             <HardDrive className="size-4 text-fg-2" />
-            <span className="readout">Storage</span>
+            <span className="readout">存储</span>
           </div>
           <div className="space-y-5">
             {s.disks.map((d) => (
               <div key={d.key}>
                 <div className="mb-1 flex items-baseline justify-between gap-2">
                   <span className="font-medium">{d.label}</span>
-                  <span className="font-mono text-[11px] text-fg-2">{bytes(d.free)} free</span>
+                  <span className="font-mono text-[11px] text-fg-2">剩余 {bytes(d.free)}</span>
                 </div>
                 {d.total > 0 && <LedMeter value={d.used / d.total} segments={24} className="h-2" />}
                 <div className="mt-1 flex justify-between gap-2 text-[11.5px] text-fg-3">
@@ -108,11 +108,10 @@ export default function System() {
         <section className="panel min-w-0 p-5 lg:col-span-3">
           <div className="mb-1 flex items-center gap-2">
             <KeyRound className="size-4 text-fg-2" />
-            <span className="readout">Kaggle secrets</span>
+            <span className="readout">Kaggle Secrets</span>
           </div>
           <p className="mb-4 text-[13px] text-fg-3">
-            Optional. Set them in <a href="/access#secrets" className="text-fg-2 underline underline-offset-4 hover:text-fg">Access & API → Keys & tokens</a>, or add
-            them as Kaggle secrets (<b>Add-ons → Secrets</b>, switched on for this notebook) and press Reload there.
+            可选。可在 <a href="/access#secrets" className="text-fg-2 underline underline-offset-4 hover:text-fg">访问与 API → 密钥与令牌</a> 中设置，或添加为 Kaggle Secrets（<b>Add-ons → Secrets</b>，并为当前 Notebook 开启）后在那里点击重新加载。
           </p>
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {Object.entries(overview.secrets).map(([name, on]) => (

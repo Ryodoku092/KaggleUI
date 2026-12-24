@@ -53,7 +53,7 @@ function useStudioSocket() {
       sock.onclose = (event) => {
         setReady(false);
         for (const [id, h] of handlers.current) {
-          if (!requests.current.has(id)) { h({ op: "error", message: "Live connection lost. Send your message again to use HTTP mode." }); handlers.current.delete(id); }
+          if (!requests.current.has(id)) { h({ op: "error", message: "实时连接已断开。请重新发送消息以使用 HTTP 模式。" }); handlers.current.delete(id); }
         }
         if (!closed && event.code !== 4401) timer = window.setTimeout(connect, 5000);
       };
@@ -85,12 +85,12 @@ function useStudioSocket() {
             headers: { "content-type": "application/json", "x-kui-studio": "1" }, signal: controller.signal,
             body: JSON.stringify({ model: payload.model, messages: payload.messages, ...payload.params, stream: false }) });
           const data = await response.json();
-          if (!response.ok || data.error) throw new Error(data.error?.message || data.detail || "Model request failed");
+          if (!response.ok || data.error) throw new Error(data.error?.message || data.detail || "模型请求失败");
           const message = data.choices?.[0]?.message;
           onMsg({ op: "delta", content: message?.content ?? "", reasoning: message?.reasoning_content ?? message?.reasoning });
           onMsg({ op: "done", usage: data.usage, ttft: ((performance.now() - started) / 1000).toFixed(2), tps: null });
         } catch (error) {
-          onMsg(controller.signal.aborted ? { op: "done" } : { op: "error", message: error instanceof Error ? error.message : "Request failed" });
+          onMsg(controller.signal.aborted ? { op: "done" } : { op: "error", message: error instanceof Error ? error.message : "请求失败" });
         } finally { requests.current.delete(id); }
       })();
     }
@@ -119,7 +119,7 @@ function Reasoning({ text, live }: { text: string; live: boolean }) {
     <div className="mb-2 rounded-lg border border-line bg-bg-2">
       <button onClick={() => setOpen(!open)} className="flex w-full items-center gap-2 px-3 py-2 text-[12.5px] text-fg-2 hover:text-fg">
         <Brain className={cx("size-3.5", live && "animate-pulse text-signal")} />
-        {live ? "Thinking…" : "Thought process"}
+        {live ? "思考中…" : "思考过程"}
         <ChevronDown className={cx("ml-auto size-3.5 transition-transform", open && "rotate-180")} />
       </button>
       {open && <div className="whitespace-pre-wrap border-t border-line px-3 py-2 font-mono text-[11.5px] leading-relaxed text-fg-3">{text}</div>}
@@ -145,7 +145,7 @@ export default function ChatStudio({ model }: { model: StudioModel }) {
   const scroller = useRef<HTMLDivElement>(null);
   const vision = model.capabilities.includes("vision");
   const thinking = model.reasoning?.supported || model.capabilities.some(cap => ["reasoning", "thinking"].includes(cap));
-  const effortOptions = [{ value: "default", label: "Auto" }, ...(model.reasoning?.supported === false ? [] : model.reasoning?.efforts ?? []).map(value => ({ value, label: effortLabel(value) }))];
+  const effortOptions = [{ value: "default", label: "自动" }, ...(model.reasoning?.supported === false ? [] : model.reasoning?.efforts ?? []).map(value => ({ value, label: effortLabel(value) }))];
   const activeEffort = effortOptions.some(option => option.value === effort) ? effort : "default";
 
   useEffect(() => {
@@ -211,37 +211,37 @@ export default function ChatStudio({ model }: { model: StudioModel }) {
       <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5">
         <div className="flex items-center gap-2 text-[12.5px] text-fg-2">
           <span className={cx("dot", ready ? "dot-live" : "dot-warn")} />
-          {ready ? "Live replies" : "HTTP mode · replies appear when complete"}
+          {ready ? "实时回复" : "HTTP 模式 · 回复生成完毕后显示"}
         </div>
         <div className="flex flex-wrap items-center justify-end gap-1">
           {thinking && (
-            <div className="mr-1 flex items-center gap-2" title="How much the model reasons before answering">
-              <span className="readout hidden sm:inline">Reasoning</span>
-              <Select aria-label="Reasoning effort" value={activeEffort} onChange={event => setEffort(event.target.value)} className="h-8 max-w-32 text-[12px]" disabled={effortOptions.length < 2}>{effortOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</Select>
+            <div className="mr-1 flex items-center gap-2" title="模型回答前的思考强度">
+              <span className="readout hidden sm:inline">推理</span>
+              <Select aria-label="推理强度" value={activeEffort} onChange={event => setEffort(event.target.value)} className="h-8 max-w-32 text-[12px]" disabled={effortOptions.length < 2}>{effortOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</Select>
             </div>
           )}
           <Button size="sm" variant="ghost" onClick={() => setShowParams(!showParams)}>
-            <SlidersHorizontal className="size-3.5" /> Settings
+            <SlidersHorizontal className="size-3.5" /> 设置
           </Button>
           <Button size="sm" variant="ghost" onClick={() => setMessages([])} disabled={!messages.length || !!current}>
-            <Trash2 className="size-3.5" /> Clear
+            <Trash2 className="size-3.5" /> 清空
           </Button>
         </div>
       </div>
       {showParams && (
         <div className="grid gap-4 border-b border-line bg-bg-2 px-4 py-4 md:grid-cols-[2fr_1fr_1fr_1fr]">
-          <Field label="System prompt">
-            <Textarea rows={2} value={system} onChange={(e) => setSystem(e.target.value)} placeholder="You are a helpful assistant." />
+          <Field label="系统提示词">
+            <Textarea rows={2} value={system} onChange={(e) => setSystem(e.target.value)} placeholder="你是一个乐于助人的助手。" />
           </Field>
-          <Slider label="Temperature" value={temperature} min={0} max={2} step={0.05} onChange={setTemperature} format={(v) => v.toFixed(2)} />
+          <Slider label="温度" value={temperature} min={0} max={2} step={0.05} onChange={setTemperature} format={(v) => v.toFixed(2)} />
           <div>
-            <Slider label="Max tokens" value={maxTokens} min={64} max={ctxCap} step={tokenStep} onChange={setMaxTokens} format={tokens} />
+            <Slider label="最大 Token 数" value={maxTokens} min={64} max={ctxCap} step={tokenStep} onChange={setMaxTokens} format={tokens} />
             <p className="mt-1 text-[11px] leading-relaxed text-fg-3">
-              Reply length cap, up to the {tokens(ctxCap)} context window this model was launched with.
-              Prompt and history share that window, so leave room for them on long conversations.
+              回复长度上限，最大不超过该模型启动时的 {tokens(ctxCap)} 上下文窗口。
+              提示词和历史消息共用这一窗口，长对话时请预留空间。
             </p>
           </div>
-          <Field label="Reasoning effort" hint={thinking ? model.reasoning?.efforts.length ? "Available controls detected for this model and runner. Auto keeps the model default." : "This model provides no verified effort controls. Its default reasoning behavior is used." : "No reasoning controls detected for this model."}>
+          <Field label="推理强度" hint={thinking ? model.reasoning?.efforts.length ? "已检测到该模型与引擎支持的选项。“自动”保持模型默认。" : "该模型未提供可验证的强度选项，将使用默认推理行为。" : "未检测到该模型的推理控制项。"}>
             <Select value={activeEffort} onChange={(e) => setEffort(e.target.value)} disabled={effortOptions.length < 2}>
               {effortOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
             </Select>
@@ -253,8 +253,8 @@ export default function ChatStudio({ model }: { model: StudioModel }) {
         {messages.length === 0 && (
           <div className="flex h-full flex-col items-center justify-center text-center">
             <div className="display max-w-xl text-[32px] text-fg">{model.name}</div>
-            <p className="mt-3 max-w-sm text-[14px] text-fg-3">What would you like to work on?</p>
-            <div className="mt-6 flex flex-wrap justify-center gap-2">{["Explain something simply", "Help me write some code", "Brainstorm an idea"].map(prompt => <button key={prompt} onClick={() => setInput(prompt)} className="rounded-lg border border-line px-3 py-2 text-[12px] text-fg-2 transition-colors hover:border-line-2 hover:bg-panel-2">{prompt}</button>)}</div>
+            <p className="mt-3 max-w-sm text-[14px] text-fg-3">想让我帮你做什么？</p>
+            <div className="mt-6 flex flex-wrap justify-center gap-2">{["用简单的话解释一个概念", "帮我写一段代码", "一起头脑风暴"].map(prompt => <button key={prompt} onClick={() => setInput(prompt)} className="rounded-lg border border-line px-3 py-2 text-[12px] text-fg-2 transition-colors hover:border-line-2 hover:bg-panel-2">{prompt}</button>)}</div>
           </div>
         )}
         {messages.map((m, i) =>
@@ -276,9 +276,9 @@ export default function ChatStudio({ model }: { model: StudioModel }) {
               {m.error && <div className="mt-2 rounded-lg border border-worst/40 bg-worst-soft px-3 py-2 text-[13px] text-worst">{m.error}</div>}
               {m.stats && (
                 <div className="mt-2 flex gap-3 font-mono text-[10.5px] text-fg-3">
-                  {m.stats.tokens ? <span>{m.stats.tokens} tok</span> : null}
-                  {m.stats.tps ? <span>{m.stats.tps} tok/s</span> : null}
-                  <span>first token {m.stats.ttft}s</span>
+                  {m.stats.tokens ? <span>{m.stats.tokens} Token</span> : null}
+                  {m.stats.tps ? <span>{m.stats.tps} Token/秒</span> : null}
+                  <span>首字延迟 {m.stats.ttft} 秒</span>
                 </div>
               )}
             </div>
@@ -301,7 +301,7 @@ export default function ChatStudio({ model }: { model: StudioModel }) {
         )}
         <div className="flex items-end gap-2">
           {vision && (
-            <label className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg border border-line text-fg-2 hover:border-line-2 hover:text-fg" title="Attach image">
+            <label className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg border border-line text-fg-2 hover:border-line-2 hover:text-fg" title="附加图片">
               <ImagePlus className="size-4" />
               <input
                 type="file"
@@ -325,15 +325,15 @@ export default function ChatStudio({ model }: { model: StudioModel }) {
                 submit();
               }
             }}
-            placeholder={`Message ${model.name}…`}
+            placeholder={`给 ${model.name} 发消息…`}
             className="max-h-48 min-h-11 resize-none"
           />
           {current ? (
-            <Button variant="outline" aria-label="Stop generating" className="h-11 shrink-0" onClick={() => cancel(current)}>
+            <Button variant="outline" aria-label="停止生成" className="h-11 shrink-0" onClick={() => cancel(current)}>
               <Square className="size-4" />
             </Button>
           ) : (
-            <Button variant="primary" aria-label="Send message" className="h-11 shrink-0" onClick={submit} disabled={!input.trim() && !images.length}>
+            <Button variant="primary" aria-label="发送消息" className="h-11 shrink-0" onClick={submit} disabled={!input.trim() && !images.length}>
               <Send className="size-4" />
             </Button>
           )}

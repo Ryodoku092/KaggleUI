@@ -17,16 +17,16 @@ import { Button, Chip, Empty, Input, Segmented, Select, Toggle, VerdictTag } fro
 export const MODALITY_ORDER: Modality[] = ["text", "image", "video", "tts", "audio", "stt", "world", "mesh"];
 
 function SourceBadge({ item }: { item: CatalogItem }) {
-  const label = item.source === "hf" ? "HF" : item.source === "ollama" ? "Ollama" : item.capabilities.includes("imported") ? "Imported" : "Attached";
+  const label = item.source === "hf" ? "HF" : item.source === "ollama" ? "Ollama" : item.capabilities.includes("imported") ? "已导入" : "已附加";
   return (
     <span className="inline-flex items-center gap-1.5">
       <span className={cx("rounded-[5px] border px-1.5 font-mono text-[10.5px] leading-[18px]", item.source === "attached" ? "border-info/40 text-info" : "border-line-2 text-fg-3")}>
         {label}
       </span>
       {item.curated && (
-        <span className="inline-flex items-center gap-1 text-[11.5px] font-medium text-fg-2" title="Picked and tested on Kaggle GPUs">
+        <span className="inline-flex items-center gap-1 text-[11.5px] font-medium text-fg-2" title="在 Kaggle GPU 上挑选并实测过">
           <Star className="size-3 fill-current" />
-          Pick
+          精选
         </span>
       )}
     </span>
@@ -74,7 +74,7 @@ export function ModelCard({
     >
       <div className="mb-2.5 flex flex-wrap items-start justify-between gap-2">
         <SourceBadge item={item} />
-        {unsupported ? <Chip>Runner unavailable</Chip> : checking ? <Chip>Checking size…</Chip> : <VerdictTag verdict={f.verdict} size="sm" />}
+        {unsupported ? <Chip>引擎不可用</Chip> : checking ? <Chip>正在检查体积…</Chip> : <VerdictTag verdict={f.verdict} size="sm" />}
       </div>
       <div className="mb-1 flex items-baseline gap-2">
         <ModelLogo id={item.id} name={item.name} source={item.source} />
@@ -85,7 +85,7 @@ export function ModelCard({
       <div className="mb-3 flex flex-wrap gap-1.5">
         {item.variant && <Chip>{item.variant}</Chip>}
         {item.params && params(item.params).toLowerCase() !== (item.variant ?? "").toLowerCase() ? <Chip>{params(item.params)}</Chip> : null}
-        {tokens(item.context_length) ? <Chip>{tokens(item.context_length)} ctx</Chip> : null}
+        {tokens(item.context_length) ? <Chip>{tokens(item.context_length)} 上下文</Chip> : null}
         {item.size ? (
           <Chip>
             <HardDrive className="size-3" />
@@ -93,13 +93,13 @@ export function ModelCard({
           </Chip>
         ) : null}
         <CapabilityTags capabilities={item.capabilities} />
-        {item.bf16_saved ? <Chip>BF16 · saves {bytes(item.bf16_saved)}</Chip> : null}
-        {item.experimental && <Chip tone="warn">experimental</Chip>}
+        {item.bf16_saved ? <Chip>BF16 · 节省 {bytes(item.bf16_saved)}</Chip> : null}
+        {item.experimental && <Chip tone="warn">实验性</Chip>}
       </div>
       <div className="mt-auto">
-        {unsupported ? <p className="text-[12px] text-fg-3">View the published model and its requirements.</p> : <FitGauge fit={f} devices={devices} />}
+        {unsupported ? <p className="text-[12px] text-fg-3">查看已发布模型及其运行要求。</p> : <FitGauge fit={f} devices={devices} />}
         <div className="mt-2 flex items-start justify-between gap-2">
-          <p className="line-clamp-2 text-[12px] text-fg-2">{unsupported ? (singleFile(item) ? "Single-file checkpoint. Look for its -Diffusers version." : "This architecture needs a model-specific runner.") : f.reasons[0]}</p>
+          <p className="line-clamp-2 text-[12px] text-fg-2">{unsupported ? (singleFile(item) ? "单文件模型权重，请寻找其 -Diffusers 版本。" : "该架构需要专用的运行引擎。") : f.reasons[0]}</p>
           {f.warnings.length > 0 && (
             <span title={f.warnings.join("\n")} className="mt-0.5 shrink-0 text-tight">
               <AlertTriangle className="size-3.5" />
@@ -147,7 +147,7 @@ function ModelRow({ item, selected, onOpen, showContext, checking }: { item: Cat
             <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11.5px] text-fg-3">
               {item.variant && <span className="font-mono">{item.variant}</span>}
               <CapabilityTags capabilities={item.capabilities} />
-              {item.experimental && <span className="text-tight">Experimental</span>}
+              {item.experimental && <span className="text-tight">实验性</span>}
             </div>
           )}
         </div>
@@ -155,25 +155,25 @@ function ModelRow({ item, selected, onOpen, showContext, checking }: { item: Cat
       <div className="model-stats">
         <div>
           <span className="block font-mono text-[13px] text-fg">{params(item.params) || "—"}</span>
-          <span className="text-[11.5px] text-fg-3 @[760px]:hidden">Parameters</span>
+          <span className="text-[11.5px] text-fg-3 @[760px]:hidden">参数量</span>
         </div>
         <div>
           <span className="block font-mono text-[13px] text-fg-2">{bytes(item.size)}</span>
-          {item.bf16_saved ? <span className="block font-mono text-[10.5px] text-fg-3" title={`Published as fp32. KaggleUI stores it as BF16, saving ${bytes(item.bf16_saved)}.`}>as BF16</span> : null}
-          <span className="text-[11.5px] text-fg-3 @[760px]:hidden">Download</span>
+          {item.bf16_saved ? <span className="block font-mono text-[10.5px] text-fg-3" title={`原始发布为 fp32，KaggleUI 以 BF16 存储，可节省 ${bytes(item.bf16_saved)}。`}>BF16 存储</span> : null}
+          <span className="text-[11.5px] text-fg-3 @[760px]:hidden">下载大小</span>
         </div>
         {showContext && (
           <div>
             <span className="block font-mono text-[13px] text-fg-2" title={item.context_length ? `${item.context_length.toLocaleString()} tokens` : undefined}>
               {tokens(item.context_length) || "—"}
             </span>
-            <span className="text-[11.5px] text-fg-3 @[760px]:hidden">Context</span>
+            <span className="text-[11.5px] text-fg-3 @[760px]:hidden">上下文</span>
           </div>
         )}
         <div className="model-fit min-w-[150px]">
           {checking ? (
             <>
-              <span className="text-[12px] text-fg-3">Checking size…</span>
+              <span className="text-[12px] text-fg-3">正在检查体积…</span>
               <span className="mt-2 block h-1 animate-pulse rounded-full bg-panel-3" />
             </>
           ) : item.engine ? (
@@ -186,8 +186,8 @@ function ModelRow({ item, selected, onOpen, showContext, checking }: { item: Cat
             </>
           ) : (
             <>
-              <span className="text-[12px] font-medium text-fg-3">{singleFile(item) ? "Not a diffusers pipeline" : "No runner yet"}</span>
-              <span className="mt-0.5 block text-[11.5px] text-fg-3">View model details</span>
+              <span className="text-[12px] font-medium text-fg-3">{singleFile(item) ? "非 diffusers 流水线" : "暂无可用引擎"}</span>
+              <span className="mt-0.5 block text-[11.5px] text-fg-3">查看模型详情</span>
             </>
           )}
         </div>
@@ -209,12 +209,12 @@ function storedFit(): FitFilter {
 }
 
 const SORTS = [
-  { value: "recommended", label: "Best fit" },
-  { value: "trending", label: "Trending" },
-  { value: "downloads", label: "Downloads" },
-  { value: "newest", label: "Newest" },
-  { value: "params_asc", label: "Lowest parameters" },
-  { value: "params_desc", label: "Highest parameters" },
+  { value: "recommended", label: "最佳适配" },
+  { value: "trending", label: "热门" },
+  { value: "downloads", label: "下载量" },
+  { value: "newest", label: "最新发布" },
+  { value: "params_asc", label: "参数量从小到大" },
+  { value: "params_desc", label: "参数量从大到小" },
 ];
 
 function storedSort(): string | null {
@@ -337,24 +337,24 @@ export function ModelBrowser({
   // Rows whose exact size the server is still looking up: say so instead of guessing a verdict.
   const checking = (it: CatalogItem) => Boolean(query.data?.pending && it.engine && !it.size && it.fit.vram_needed == null);
   const statusText = filterError
-    ? "Check the parameter range."
+    ? "请检查参数量范围。"
     : searching && !loadingMore
-      ? query.data ? "Searching live catalogs…" : "Loading models…"
+      ? query.data ? "正在搜索在线目录…" : "正在加载模型…"
       : counts
-        ? `${query.data!.items.length} of ${counts.total}${query.data!.has_more ? "+" : ""}${chips.length ? " matching" : ""} models${broaderCatalog ? ` · ${counts.launchable ?? 0} with launch support` : ""} · ${counts.fits} fit this machine${query.data!.pending ? " · checking sizes…" : ""}`
-        : query.data ? `${query.data.items.length} models` : "";
+        ? `${query.data!.items.length} / ${counts.total}${query.data!.has_more ? "+" : ""} 个${chips.length ? "匹配" : ""}模型${broaderCatalog ? ` · ${counts.launchable ?? 0} 个支持启动` : ""} · ${counts.fits} 个适合本机${query.data!.pending ? " · 正在检查体积…" : ""}`
+        : query.data ? `${query.data.items.length} 个模型` : "";
   // A search can match the model the user means (LTX-2.3) even when only conversions of it can launch.
   const hiddenCount = !broaderCatalog && !unsupported && dq.trim() ? query.data?.counts?.hidden_unsupported ?? 0 : 0;
   const hiddenExamples = query.data?.hidden_examples ?? [];
 
   const sources = useMemo(() => {
     const base = [
-      { value: "all", label: "All" },
-      { value: "curated", label: "Picks" },
+      { value: "all", label: "全部" },
+      { value: "curated", label: "精选" },
       { value: "hf", label: "Hugging Face" },
     ];
     if (modality === "text") base.push({ value: "ollama", label: "Ollama" });
-    base.push({ value: "attached", label: "Notebook attachments" });
+    base.push({ value: "attached", label: "Notebook 附件" });
     return base;
   }, [modality]);
 
@@ -363,7 +363,7 @@ export function ModelBrowser({
   return (
     <div className="@container">
       {!lockModality && onModality && (
-        <nav className="catalog-tabs scroll-thin" aria-label="Model types">
+        <nav className="catalog-tabs scroll-thin" aria-label="模型类型">
           {MODALITY_ORDER.map((m) => (
             <button key={m} type="button" aria-pressed={modality === m} onClick={() => {
               onModality(m);
@@ -375,33 +375,33 @@ export function ModelBrowser({
       )}
       {modality === "world" && (
         <p className="mb-5 max-w-[80ch] text-[13px] text-fg-2">
-          Browse published world models from Hugging Face. Models marked “Runner unavailable” can be downloaded; launch requires a runner for their architecture. GPU fit is checked separately.
+          浏览 Hugging Face 上已发布的世界模型。标注“引擎不可用”的模型可以下载，但启动需要适配其架构的引擎；GPU 适配情况会单独评估。
         </p>
       )}
-      {modality === "audio" && <p className="mb-5 max-w-[80ch] text-[13px] text-fg-2">Music, sound effects and mixed audio scenes. Voice-based speech synthesis is in Text to speech.</p>}
-      {modality === "mesh" && <p className="mb-5 max-w-[80ch] text-[13px] text-fg-2">Browse text-to-3D and image-to-3D checkpoints, including TRELLIS, Hunyuan3D and TripoSR. Download from model details; deployment requires a configured runner.</p>}
+      {modality === "audio" && <p className="mb-5 max-w-[80ch] text-[13px] text-fg-2">音乐、音效与混合音频场景。语音合成请前往“语音合成”分类。</p>}
+      {modality === "mesh" && <p className="mb-5 max-w-[80ch] text-[13px] text-fg-2">浏览文生 3D 与图生 3D 模型，包括 TRELLIS、Hunyuan3D 和 TripoSR。可在模型详情中下载；部署需要已配置的运行引擎。</p>}
       <div className="mb-4 flex flex-col gap-2.5 @2xl:flex-row @2xl:items-center">
         <div className="relative min-w-0 flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-fg-3" aria-hidden />
           <Input
-            aria-label="Search models"
+            aria-label="搜索模型"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder={modality === "text" ? "Search models (qwen, gemma, coder…)" : `Search ${MODALITY_LABEL[modality].toLowerCase()} models`}
+            placeholder={modality === "text" ? "搜索模型（qwen、gemma、coder…）" : `搜索${MODALITY_LABEL[modality]}模型`}
             className="h-10 pl-9 text-[14px]"
           />
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2 @2xl:flex-nowrap">
           <Button className="h-10" variant="outline" onClick={() => setFiltersOpen(open => !open)}
-            aria-expanded={filtersOpen} aria-controls="catalog-filter-panel"><SlidersHorizontal className="size-4" /> Filters
+            aria-expanded={filtersOpen} aria-controls="catalog-filter-panel"><SlidersHorizontal className="size-4" /> 筛选
             {chips.length > 0 && <span className="catalog-filter-count">{chips.length}</span>}</Button>
-          <Select aria-label="Sort models" value={sort} onChange={(e) => changeSort(e.target.value)} className="order-last h-10 w-full @2xl:order-none @2xl:w-52">
+          <Select aria-label="模型排序" value={sort} onChange={(e) => changeSort(e.target.value)} className="order-last h-10 w-full @2xl:order-none @2xl:w-52">
             {SORTS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
           </Select>
-          <div className="flex h-10 items-center gap-0.5 rounded-lg border border-line bg-bg-2 p-[3px]" role="group" aria-label="Model layout">
+          <div className="flex h-10 items-center gap-0.5 rounded-lg border border-line bg-bg-2 p-[3px]" role="group" aria-label="列表布局">
             {(["list", "grid"] as const).map((value) => {
               const Icon = value === "list" ? List : LayoutGrid;
-              return <button key={value} type="button" onClick={() => changeView(value)} aria-label={`${value === "list" ? "List" : "Grid"} view`} aria-pressed={view === value} className={cx("grid size-8 place-items-center rounded-md transition-colors", view === value ? "bg-panel-3 text-fg shadow-[var(--edge)]" : "text-fg-3 hover:text-fg")}><Icon className="size-4" /></button>;
+              return <button key={value} type="button" onClick={() => changeView(value)} aria-label={`${value === "list" ? "列表" : "网格"}视图`} aria-pressed={view === value} className={cx("grid size-8 place-items-center rounded-md transition-colors", view === value ? "bg-panel-3 text-fg shadow-[var(--edge)]" : "text-fg-3 hover:text-fg")}><Icon className="size-4" /></button>;
             })}
           </div>
         </div>
@@ -415,11 +415,11 @@ export function ModelBrowser({
             value={fitFilter}
             onChange={changeFit}
             options={[
-              { value: "all", label: "All models" },
-              { value: "fits", label: "Fits this machine" },
+              { value: "all", label: "全部模型" },
+              { value: "fits", label: "适合本机" },
             ]}
           />
-          <Toggle checked={broaderCatalog ? launchableOnly : unsupported} onChange={broaderCatalog ? setLaunchableOnly : setUnsupported} label={<span className="text-[13px] font-normal text-fg-2">{broaderCatalog ? "Launchable only" : "Show unsupported"}</span>} />
+          <Toggle checked={broaderCatalog ? launchableOnly : unsupported} onChange={broaderCatalog ? setLaunchableOnly : setUnsupported} label={<span className="text-[13px] font-normal text-fg-2">{broaderCatalog ? "仅显示可启动" : "显示暂不支持的模型"}</span>} />
         </div>
       </div>
       <ActiveCatalogFilters chips={chips} />
@@ -428,20 +428,20 @@ export function ModelBrowser({
           {statusText}
         </span>
         {(q || chips.length > 0 || source !== "all" || (broaderCatalog ? launchableOnly : unsupported) || fitFilter !== "all" || sortChoice) && (
-          <button type="button" onClick={resetFilters} className="flex items-center gap-1 text-fg-2 hover:text-fg"><X className="size-3" /> Reset filters</button>
+          <button type="button" onClick={resetFilters} className="flex items-center gap-1 text-fg-2 hover:text-fg"><X className="size-3" /> 重置筛选</button>
         )}
       </div>
       {hiddenCount > 0 && (
         <p role="status" className="mb-4 max-w-[75ch] text-[12.5px] leading-relaxed text-fg-3">
-          {hiddenCount} more {hiddenCount === 1 ? "match" : "matches"} can't run here
-          {hiddenExamples.length > 0 && <>, including <span className="font-mono text-[11.5px] text-fg-2">{hiddenExamples.join(", ")}</span></>}.
-          {(modality === "image" || modality === "video") && " Single-file, GGUF and ComfyUI checkpoints need a diffusers version to launch."}{" "}
-          <button type="button" className="font-medium text-fg-2 underline underline-offset-2 hover:text-fg" onClick={() => setUnsupported(true)}>Show them</button>
+          还有 {hiddenCount} 个匹配项无法在此运行
+          {hiddenExamples.length > 0 && <span>，包括 <span className="font-mono text-[11.5px] text-fg-2">{hiddenExamples.join(", ")}</span></span>}。
+          {(modality === "image" || modality === "video") && "单文件、GGUF 和 ComfyUI 模型需要有对应的 diffusers 版本才能启动。"}{" "}
+          <button type="button" className="font-medium text-fg-2 underline underline-offset-2 hover:text-fg" onClick={() => setUnsupported(true)}>显示它们</button>
         </p>
       )}
-      {liveQuery.error && preview.data && <p role="status" className="mb-4 text-[12px] text-tight">Live catalog unavailable. Showing bundled results. <button className="underline" onClick={() => liveQuery.refetch()}>Retry</button></p>}
+      {liveQuery.error && preview.data && <p role="status" className="mb-4 text-[12px] text-tight">在线目录暂不可用，当前显示内置结果。<button className="underline" onClick={() => liveQuery.refetch()}>重试</button></p>}
       {(sort === "params_asc" || sort === "params_desc") && (
-        <p className="mb-4 text-[12px] text-fg-3">Sorted by the shown variant's parameter count. Unknown counts appear last. Load more to include more catalog results.</p>
+        <p className="mb-4 text-[12px] text-fg-3">按所选变体的参数量排序，参数量未知的排在最后。点击“加载更多”可包含更多目录结果。</p>
       )}
       {errors.length > 0 && (
         <div className="mb-4 rounded-lg border border-tight/40 bg-tight-soft px-3 py-2 text-[13px] text-tight">
@@ -452,23 +452,23 @@ export function ModelBrowser({
           ))}
         </div>
       )}
-      {filterError ? <Empty title="Check parameter range">{filterError}</Empty> : query.isLoading ? (
-        <div className={view === "grid" ? "grid gap-3 @xl:grid-cols-2 @5xl:grid-cols-3" : "panel overflow-hidden"} aria-label="Loading models" aria-busy="true">
+      {filterError ? <Empty title="请检查参数量范围">{filterError}</Empty> : query.isLoading ? (
+        <div className={view === "grid" ? "grid gap-3 @xl:grid-cols-2 @5xl:grid-cols-3" : "panel overflow-hidden"} aria-label="正在加载模型" aria-busy="true">
           {Array.from({ length: 6 }, (_, i) => (
             <div key={i} className={cx("animate-pulse", view === "grid" ? "panel h-[248px] bg-panel-2" : "flex items-center gap-3.5 border-b border-line px-5 py-4 last:border-0")}>{view === "list" && <><span className="size-9 rounded-[10px] bg-panel-3" /><span className="flex-1 space-y-2"><span className="block h-3 w-40 rounded bg-panel-3" /><span className="block h-2.5 w-72 max-w-full rounded bg-panel-2" /></span><span className="hidden h-3 w-24 rounded bg-panel-3 sm:block" /></>}</div>
           ))}
         </div>
       ) : query.error ? (
-        <Empty title="Couldn't load models">{String((query.error as Error).message)}</Empty>
+        <Empty title="无法加载模型">{String((query.error as Error).message)}</Empty>
       ) : query.data && query.data.items.length === 0 ? (
-        <Empty title={searching || query.data?.pending ? "Searching live catalogs…" : chips.length ? "No models match these filters" : "Nothing found"}>
-          {chips.length ? "Remove a filter or adjust the range. When available, Load more expands discovery. Capability filters use detected tags; unknown counts are excluded from ranges unless included." : "Try another search, or switch the source filter."}
+        <Empty title={searching || query.data?.pending ? "正在搜索在线目录…" : chips.length ? "没有符合筛选条件的模型" : "没有找到结果"}>
+          {chips.length ? "请移除部分筛选条件或调整范围。可用时点击“加载更多”扩大搜索范围。能力筛选依据自动识别的标签；参数量未知的模型除非勾选，否则不计入范围筛选。" : "请换个关键词，或切换来源筛选。"}
         </Empty>
       ) : (
         <div className={cx(view === "grid" ? "grid gap-3 @xl:grid-cols-2 @5xl:grid-cols-3" : "panel overflow-hidden", searching && "opacity-60")} aria-busy={searching}>
           {view === "list" && (
             <div className={cx("model-header model-columns border-b border-line px-5 py-2.5 text-[12px] font-medium text-fg-3", modality === "text" && "has-ctx")} aria-hidden="true">
-              <span>Model</span><span>Params</span><span>Download</span>{modality === "text" && <span>Context</span>}<span>{modality === "world" ? "Support / GPU fit" : pool?.tpu ? "Fit on this TPU · HBM" : "Fit on this GPU · VRAM"}</span>
+              <span>模型</span><span>参数</span><span>下载大小</span>{modality === "text" && <span>上下文</span>}<span>{modality === "world" ? "支持情况 / GPU 适配" : pool?.tpu ? "本 TPU 适配 · HBM" : "本 GPU 适配 · 显存"}</span>
             </div>
           )}
           {query.data?.items.map((it) => (
@@ -481,7 +481,7 @@ export function ModelBrowser({
       {!filterError && query.data?.has_more && (
         <div className="mt-5 flex justify-center">
           <Button busy={loadingMore} onClick={() => setPage({ key: criteriaKey, limit: Math.min(limit + PAGE, 300) })} disabled={limit >= 300}>
-            {limit >= 300 ? "Search to narrow it down" : "Load more"}
+            {limit >= 300 ? "请搜索以缩小范围" : "加载更多"}
           </Button>
         </div>
       )}

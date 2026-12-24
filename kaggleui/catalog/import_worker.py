@@ -109,12 +109,12 @@ def direct(url: str, root: Path) -> None:
                     got += len(chunk)
                     if time.monotonic() - last > 0.3:
                         report(status="downloading", bytes=got, progress=min(got / total, 0.99) if total else None,
-                               message=f"Downloading {name}")
+                               message=f"正在下载 {name}")
                         last = time.monotonic()
             archive = root / name
             temp.rename(archive)
             if zipfile.is_zipfile(archive) or tarfile.is_tarfile(archive):
-                report(status="extracting", progress=None, message="Extracting model files")
+                report(status="extracting", progress=None, message="正在解压模型文件")
                 # Separate output prevents members from overwriting the open archive.
                 dest = root / "extracted"
                 dest.mkdir()
@@ -173,7 +173,7 @@ def download(job: dict, root: Path) -> dict:
                             raise ValueError("Repository contains Git LFS pointers instead of weights. Install git-lfs or use the Hugging Face model URL.")
     else:
         direct(job["url"], root)
-    report(status="scanning", progress=None, message="Finding runnable models")
+    report(status="scanning", progress=None, message="正在查找可运行的模型")
     if profile and profile.get("engine"):
         models = [{"path": str(root), "name": job["name"], "modality": "world", "engine": profile["engine"],
                    "size": dir_size(root), "options": profile.get("options", {}), "recipe": profile.get("recipe"),

@@ -1,6 +1,6 @@
 export const EFFORT_LABELS: Record<string, string> = {
-  default: "Auto", none: "Off", on: "On", minimal: "Minimal", low: "Low", medium: "Medium",
-  high: "High", xhigh: "xHigh", max: "Max",
+  default: "自动", none: "关闭", on: "开启", minimal: "极低", low: "低", medium: "中",
+  high: "高", xhigh: "超高", max: "最高",
 };
 
 export function effortLabel(value: string): string {

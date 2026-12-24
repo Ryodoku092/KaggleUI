@@ -60,7 +60,7 @@ const reply = await client.chat.completions.create({
 });
 console.log(reply.choices[0].message.content);`;
     case "ollama":
-      return `# Any Ollama client: point OLLAMA_HOST at KaggleUI
+      return `# 任意 Ollama 客户端：把 OLLAMA_HOST 指向 KaggleUI
 export OLLAMA_HOST=${base}
 curl ${base}/api/chat -H "Authorization: Bearer ${k}" -d '{
   "model": "${model}",
@@ -71,16 +71,16 @@ curl ${base}/api/chat -H "Authorization: Bearer ${k}" -d '{
 }
 
 const ENDPOINTS: [string, string, string][] = [
-  ["openai", "POST /v1/chat/completions", "Chat (text, vision, tools, streaming)"],
-  ["openai", "POST /v1/embeddings", "Embeddings (embedding models)"],
-  ["openai", "POST /v1/images/generations", "Text-to-image"],
-  ["openai", "POST /v1/audio/speech", "Text-to-speech"],
-  ["openai", "GET /v1/voices", "All voices from running TTS models; optionally filter by ?model=name"],
-  ["openai", "POST /v1/audio/transcriptions", "Speech-to-text (json, text, srt, vtt, verbose_json)"],
-  ["openai", "POST /v1/videos", "Video and world-model jobs; poll GET /v1/videos/{id}, then /content"],
-  ["openai", "POST /v1/worlds", "3D world jobs; poll GET /v1/worlds/{id}, then /assets or /content"],
-  ["openai", "GET /v1/models", "Running models"],
-  ["anthropic", "POST /v1/messages", "Anthropic Messages API (tools, images, streaming)"],
+  ["openai", "POST /v1/chat/completions", "对话（文本、视觉、工具调用、流式输出）"],
+  ["openai", "POST /v1/embeddings", "向量嵌入（嵌入模型）"],
+  ["openai", "POST /v1/images/generations", "文生图"],
+  ["openai", "POST /v1/audio/speech", "文字转语音"],
+  ["openai", "GET /v1/voices", "运行中 TTS 模型的全部音色，可用 ?model=名称 筛选"],
+  ["openai", "POST /v1/audio/transcriptions", "语音转文字（json、text、srt、vtt、verbose_json）"],
+  ["openai", "POST /v1/videos", "视频与世界模型任务；轮询 GET /v1/videos/{id}，再取 /content"],
+  ["openai", "POST /v1/worlds", "3D 世界任务；轮询 GET /v1/worlds/{id}，再取 /assets 或 /content"],
+  ["openai", "GET /v1/models", "运行中的模型"],
+  ["anthropic", "POST /v1/messages", "Anthropic Messages API（工具调用、图像、流式输出）"],
   ["ollama", "POST /api/chat · /api/generate · /api/embed", "Ollama API"],
 ];
 
@@ -108,9 +108,9 @@ export default function Access() {
     try {
       const settings = await api.updateSettings(patch);
       dispatch({ type: "settings", data: settings });
-      toast("Saved");
+      toast("已保存");
     } catch (e) {
-      toast(e instanceof Error ? e.message : "Couldn't save", "error");
+      toast(e instanceof Error ? e.message : "保存失败", "error");
     }
   }
 
@@ -121,13 +121,13 @@ export default function Access() {
 
   return (
     <div>
-      <SectionTitle title="Access & API" description="Who can reach this machine, which APIs are open, and the keys other apps need to connect." />
+      <SectionTitle title="访问与 API" description="谁可以访问这台机器、开放了哪些 API，以及其他应用连接所需的密钥。" />
       <div className="grid gap-4 xl:grid-cols-2">
         <SecretsCard />
-        <Card kicker="Who can get in" title="Access">
+        <Card kicker="访问权限" title="访问控制">
           <div className="mb-5">
-            <CopyField label="Admin token (control panel)" value={overview.credentials.admin_token} secret />
-            <p className="mt-1.5 text-[12.5px] text-fg-3">Always required for this panel. Set a KAGGLEUI_ADMIN_TOKEN secret to keep it the same every session.</p>
+            <CopyField label="管理员 Token（控制面板）" value={overview.credentials.admin_token} secret />
+            <p className="mt-1.5 text-[12.5px] text-fg-3">控制面板始终需要它。设置 KAGGLEUI_ADMIN_TOKEN Secret 可让每次会话保持相同 Token。</p>
           </div>
           <AccessForm
             enabled={locked}
@@ -137,11 +137,11 @@ export default function Access() {
             }}
           />
           <div className="mt-5 flex items-center gap-2">
-            <CopyField label="Studio link to share" value={`${base}/studio`} />
+            <CopyField label="可分享的工作台链接" value={`${base}/studio`} />
           </div>
         </Card>
 
-        <Card kicker="Public URL" title="Exposure">
+        <Card kicker="公网地址" title="公网暴露">
           <ExposurePicker
             value={overview.settings.exposure.provider}
             onChange={(v: TunnelProvider) => save({ exposure: { provider: v } })}
@@ -155,13 +155,13 @@ export default function Access() {
                 {t.error && <span className="w-full text-worst">{t.error}</span>}
               </div>
             ))}
-            <Button size="sm" variant="ghost" onClick={() => api.restartTunnel().then(() => toast("Restarting tunnel. A quick tunnel gets a new URL."))}>
-              <RefreshCw className="size-3.5" /> Restart main tunnel
+            <Button size="sm" variant="ghost" onClick={() => api.restartTunnel().then(() => toast("正在重启隧道。快速隧道会获得新的地址。"))}>
+              <RefreshCw className="size-3.5" /> 重启主隧道
             </Button>
           </div>
         </Card>
 
-        <Card kicker="Programmatic access" title="API">
+        <Card kicker="编程调用" title="API">
           <ApiForm
             value={api_}
             onChange={(v) => {
@@ -174,9 +174,9 @@ export default function Access() {
           </div>
         </Card>
 
-        <Card kicker="Copy & paste" title="Use it from code">
+        <Card kicker="复制即用" title="在代码中调用">
           <div className="mb-3">
-            <CopyField label="Base URL" value={base} />
+            <CopyField label="基础地址" value={base} />
           </div>
           <Segmented<Lang>
             size="sm"
@@ -195,7 +195,7 @@ export default function Access() {
               {snippet(lang, base, key, model)}
             </pre>
             <div className="absolute right-2 top-2">
-              <CopyButton text={snippet(lang, base, key, model)} label="Copy" />
+              <CopyButton text={snippet(lang, base, key, model)} label="复制" />
             </div>
           </div>
           {api_.enabled && (
