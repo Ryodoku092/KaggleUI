@@ -140,10 +140,11 @@ async def ensure_venv(ctx: EngineContext, name: str, requirements: list[str], *,
             rc = await run_cmd(cmd, on_line=ctx.log)
             if rc != 0:
                 raise DeployError(f"无法创建 {name} 运行环境")
-        ctx.progress("installing", None, f"正在安装 {label or name}（仅首次需要，可能需要几分钟）")
-        rc = await run_cmd([uv, "pip", "install", "--python", str(py), *requirements], on_line=ctx.log)
-        if rc != 0:
-            raise DeployError(f"安装 {label or name} 失败（退出码 {rc}），详情请查看日志。")
+        if requirements:
+            ctx.progress("installing", None, f"正在安装 {label or name}（仅首次需要，可能需要几分钟）")
+            rc = await run_cmd([uv, "pip", "install", "--python", str(py), *requirements], on_line=ctx.log)
+            if rc != 0:
+                raise DeployError(f"安装 {label or name} 失败（退出码 {rc}），详情请查看日志。")
         marker.write_text("\n".join(requirements))
         return str(py)
 

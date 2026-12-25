@@ -219,16 +219,28 @@ class InterfaceManager:
                 raise DeployError("无法克隆 SD WebUI（Forge）")
 
         # SD WebUI / Forge only loads single-file checkpoints, not diffusers folders.
+        # Skip LoRA / VAE / example files that often sit next to the real checkpoint.
         sib = await repo_files(dep.spec.model.id)
-        singles = [s for s in sib if "/" not in s["rfilename"]
-                   and s["rfilename"].lower().endswith((".safetensors", ".ckpt"))]
+        skip_words = ("lora", "offset_example", "vae", "controlnet", "embedding", "text_encoder", "clip")
+        singles = []
+        for s in sib:
+            name = s["rfilename"]
+            low = name.lower()
+            if "/" in name or not low.endswith((".safetensors", ".ckpt")):
+                continue
+            if any(w in low for w in skip_words):
+                continue
+            if (s.get("size") or 0) <= 0:
+                continue
+            singles.append(s)
         if not singles:
             raise DeployError(
-                "该模型仓库没有单文件 .safetensors / .ckpt 检查点，SD WebUI 无法直接加载。"
-                "请改选包含单文件检查点的模型（如 SD 1.5 / SDXL），或改用 ComfyUI / 内置工作台。"
+                "该模型仓库没有可用的单文件 .safetensors / .ckpt 检查点（LoRA、VAE 等小文件已自动排除），"
+                "SD WebUI 无法直接加载。请改选包含完整单文件检查点的模型（如 SD 1.5 / SDXL 单文件版），"
+                "或改用 ComfyUI / 内置工作台。"
             )
-        pick = min(singles, key=lambda s: (".fp16." not in s["rfilename"] and "fp16" not in s["rfilename"],
-                                           s.get("size") or 0))
+        pick = min(singles, key=lambda s: (0 if "fp16" in s["rfilename"].lower() else 1,
+                                           -(s.get("size") or 0)))
         ctx.log(f"SD WebUI 使用检查点：{pick['rfilename']}")
         path = await hf_download(ctx, dep.spec.model.id, [pick["rfilename"]], pick.get("size"))
         dest = src / "models" / "Stable-diffusion" / pick["rfilename"]
