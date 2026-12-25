@@ -1,4 +1,4 @@
-"""Optional front-ends per deployment: Gradio (in-process proxy), Open WebUI and ComfyUI (own port + tunnel)."""
+"""Optional front-ends per deployment: Gradio (in-process proxy), Open WebUI, ComfyUI and SD WebUI (own port + tunnel)."""
 
 from __future__ import annotations
 
@@ -38,14 +38,16 @@ class InterfaceManager:
                 await self._openwebui(dep, ctx)
             elif kind == "comfyui":
                 await self._comfyui(dep, ctx)
+            elif kind == "sdwebui":
+                await self._sdwebui(dep, ctx)
             dep.interface["status"] = "up"
         except DeployError as e:
             dep.interface.update(status="error", error=str(e))
-            if kind == "comfyui":
+            if kind in ("comfyui", "sdwebui"):
                 raise
         except Exception as e:  # noqa: BLE001
             dep.interface.update(status="error", error=f"{type(e).__name__}: {e}")
-            if kind == "comfyui":
+            if kind in ("comfyui", "sdwebui"):
                 raise
         self.state.bus.publish("deployment", dep.public())
 
@@ -195,4 +197,66 @@ class InterfaceManager:
         await proc.start()
         await self._wait_http(f"http://127.0.0.1:{port}/", proc, "ComfyUI", timeout=600)
         dep.interface["url"] = await self._serve_proxy(dep, port, "ComfyUI")
+        dep.interface["local_port"] = port
+
+    # -- SD WebUI (Forge) ---------------------------------------------------------------------
+    async def _sdwebui(self, dep: Deployment, ctx: EngineContext) -> None:
+        if dep.spec.modality != "image":
+            raise DeployError("SD WebUI 仅支持图像模型")
+        if dep.spec.model.source != "hf":
+            raise DeployError("SD WebUI 需要 Hugging Face 单文件检查点，请选择来源为 Hugging Face 的图像模型")
+
+        from ..engines.download import hf_download, repo_files
+
+        src = ctx.paths.envs / "src" / "stable-diffusion-webui-forge"
+        if not (src / "launch.py").exists():
+            ctx.progress("installing", None, "正在克隆 SD WebUI（Forge）")
+            rc = await run_cmd(
+                ["git", "clone", "--depth", "1", "https://github.com/lllyasviel/stable-diffusion-webui-forge", str(src)],
+                on_line=ctx.log,
+            )
+            if rc != 0:
+                raise DeployError("无法克隆 SD WebUI（Forge）")
+
+        # SD WebUI / Forge only loads single-file checkpoints, not diffusers folders.
+        sib = await repo_files(dep.spec.model.id)
+        singles = [s for s in sib if "/" not in s["rfilename"]
+                   and s["rfilename"].lower().endswith((".safetensors", ".ckpt"))]
+        if not singles:
+            raise DeployError(
+                "该模型仓库没有单文件 .safetensors / .ckpt 检查点，SD WebUI 无法直接加载。"
+                "请改选包含单文件检查点的模型（如 SD 1.5 / SDXL），或改用 ComfyUI / 内置工作台。"
+            )
+        pick = min(singles, key=lambda s: (".fp16." not in s["rfilename"] and "fp16" not in s["rfilename"],
+                                           s.get("size") or 0))
+        ctx.log(f"SD WebUI 使用检查点：{pick['rfilename']}")
+        path = await hf_download(ctx, dep.spec.model.id, [pick["rfilename"]], pick.get("size"))
+        dest = src / "models" / "Stable-diffusion" / pick["rfilename"]
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if not dest.exists():
+            dest.symlink_to(f"{path}/{pick['rfilename']}")
+
+        # Forge is tested on Python 3.10/3.11; keep all its pinned packages in an isolated venv.
+        py = await ensure_venv(ctx, "sdwebui", [], python="3.11", label="SD WebUI（Forge）")
+        port = free_port()
+        args = [
+            py, "launch.py",
+            "--listen", "--port", str(port),
+            "--api",
+            "--skip-python-version-check",
+            "--no-download-sd-model",
+            "--theme", "dark",
+        ]
+        env = ctx.env({"GRADIO_ANALYTICS_ENABLED": "False"})
+        proc = ManagedProcess(
+            f"sdwebui-{dep.id}", args, env=env,
+            log_path=ctx.paths.logs / f"{dep.id}-sdwebui.log",
+            on_line=lambda line: ctx.log(f"[sdwebui] {line}"),
+        )
+        proc.cwd = str(src)
+        dep.processes.append(proc)
+        ctx.progress("loading", None, "正在启动 SD WebUI（Forge），首次启动会安装依赖，可能需要 10～20 分钟")
+        await proc.start()
+        await self._wait_http(f"http://127.0.0.1:{port}/", proc, "SD WebUI", timeout=2400)
+        dep.interface["url"] = await self._serve_proxy(dep, port, "SD WebUI")
         dep.interface["local_port"] = port

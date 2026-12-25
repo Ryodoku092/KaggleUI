@@ -41,7 +41,7 @@ export const MODALITY_ICON: Record<Modality, typeof MessageSquare> = {
 
 const TYPES: { m: Modality; blurb: string; engines: string; experimental?: boolean }[] = [
   { m: "text", blurb: "对话、代码、推理与向量嵌入。", engines: "Ollama · vLLM · Transformers" },
-  { m: "image", blurb: "文生图扩散模型。", engines: "Diffusers · ComfyUI" },
+  { m: "image", blurb: "文生图扩散模型。", engines: "Diffusers · ComfyUI · SD WebUI" },
   { m: "video", blurb: "文本或图像生成短视频。", engines: "Diffusers", experimental: true },
   { m: "tts", blurb: "自然语音合成，部分支持音色克隆。", engines: "Kokoro · Chatterbox · Transformers" },
   { m: "audio", blurb: "生成音乐、音效与音频场景。", engines: "MusicGen · MiDashengLM-Gen", experimental: true },
@@ -59,6 +59,7 @@ function interfaceOptions(m: Modality): { value: Iface; title: string; desc: str
   ];
   if (m === "text") opts.push({ value: "openwebui", title: "Open WebUI", desc: "完整的 ChatGPT 风格应用：聊天记录、RAG、文件上传。首次启动需要几分钟。", icon: <Blocks className="size-4" /> });
   if (m === "image" || m === "video") opts.push({ value: "comfyui", title: "ComfyUI", desc: "节点式工作流并内置 ComfyUI-Manager。会替换 diffusers 引擎，且不提供 /v1/images API。", icon: <Workflow className="size-4" /> });
+  if (m === "image") opts.push({ value: "sdwebui", title: "SD WebUI（Forge）", desc: "经典 Stable Diffusion WebUI：文生图、图生图、ControlNet、LoRA。会替换 diffusers 引擎，不提供 /v1/images API；仅支持单文件检查点，首次启动较慢。", icon: <ImageIcon className="size-4" /> });
   opts.push({ value: "none", title: "仅 API", desc: "不提供界面，只开放接口。", icon: <Plug className="size-4" /> });
   return opts;
 }

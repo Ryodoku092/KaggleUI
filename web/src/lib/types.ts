@@ -79,7 +79,7 @@ export interface DeploymentSpec {
   modality: Modality;
   model: ModelRef;
   name?: string | null;
-  interface?: "studio" | "gradio" | "openwebui" | "comfyui" | "none";
+  interface?: "studio" | "gradio" | "openwebui" | "comfyui" | "sdwebui" | "none";
   options?: Record<string, unknown>;
   gpus?: number[] | null;
 }

@@ -11,7 +11,7 @@ from .catalog.categories import audio_family
 Modality = Literal["text", "image", "video", "tts", "audio", "stt", "world", "mesh"]
 MODALITIES: tuple[str, ...] = ("text", "image", "video", "tts", "audio", "stt", "world", "mesh")
 
-InterfaceKind = Literal["studio", "gradio", "openwebui", "comfyui", "none"]
+InterfaceKind = Literal["studio", "gradio", "openwebui", "comfyui", "sdwebui", "none"]
 TunnelProvider = Literal["cloudflare", "cloudflare_named", "ngrok", "none"]
 
 

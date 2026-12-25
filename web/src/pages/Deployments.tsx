@@ -102,7 +102,7 @@ function DeploymentCard({ d, focus }: { d: Deployment; focus: boolean }) {
 
   const active = !["ready", "error", "stopped"].includes(d.status);
   const iface = d.interface ?? {};
-  const ifaceName = iface.kind === "openwebui" ? "Open WebUI" : iface.kind === "comfyui" ? "ComfyUI" : iface.kind === "gradio" ? "Gradio" : null;
+  const ifaceName = iface.kind === "openwebui" ? "Open WebUI" : iface.kind === "comfyui" ? "ComfyUI" : iface.kind === "sdwebui" ? "SD WebUI" : iface.kind === "gradio" ? "Gradio" : null;
 
   async function act(kind: "stop" | "restart") {
     setBusy(kind);
@@ -143,7 +143,7 @@ function DeploymentCard({ d, focus }: { d: Deployment; focus: boolean }) {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {d.status === "ready" && d.info?.runtime !== "comfyui" && (
+          {d.status === "ready" && d.info?.runtime !== "comfyui" && d.info?.runtime !== "sdwebui" && (
             <Link to={`/studio/${d.id}`}>
               <Button size="sm" variant="primary">
                 <Sparkles className="size-3.5" /> 工作台

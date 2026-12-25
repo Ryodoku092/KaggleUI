@@ -33,6 +33,13 @@ function Body({ model, imageModels, admin }: { model: StudioModel; imageModels: 
       </Empty>
     );
   }
+  if (model.runtime === "sdwebui") {
+    return (
+      <Empty title="该模型运行在 SD WebUI（Forge）中">
+        请通过上方链接打开。SD WebUI 替代了内置的图像引擎。
+      </Empty>
+    );
+  }
   switch (model.modality) {
     case "text":
       return <ChatStudio key={model.id} model={model} />;
@@ -61,7 +68,7 @@ export default function Studio({ admin }: { admin: boolean }) {
   const models = (q.data ?? []).filter((m) => m.status !== "stopped");
   const current = models.find((m) => m.id === id) ?? models.find((m) => m.status === "ready") ?? models[0];
   const ifaceUrl = current?.interface?.status === "up" ? current.interface.url : null;
-  const ifaceName = current?.interface?.kind === "openwebui" ? "Open WebUI" : current?.interface?.kind === "comfyui" ? "ComfyUI" : current?.interface?.kind === "gradio" ? "Gradio" : null;
+  const ifaceName = current?.interface?.kind === "openwebui" ? "Open WebUI" : current?.interface?.kind === "comfyui" ? "ComfyUI" : current?.interface?.kind === "sdwebui" ? "SD WebUI" : current?.interface?.kind === "gradio" ? "Gradio" : null;
 
   return (
     <div>
@@ -121,7 +128,7 @@ export default function Studio({ admin }: { admin: boolean }) {
               <Suspense fallback={<div className="panel h-48 animate-pulse" aria-label="正在加载工作区" />}><Body
               model={current}
               admin={admin}
-              imageModels={models.filter((m) => m.modality === "image" && m.status === "ready" && m.runtime !== "comfyui")}
+              imageModels={models.filter((m) => m.modality === "image" && m.status === "ready" && m.runtime !== "comfyui" && m.runtime !== "sdwebui")}
             /></Suspense>
           )}
         </>

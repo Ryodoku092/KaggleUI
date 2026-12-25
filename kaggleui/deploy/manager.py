@@ -136,7 +136,7 @@ class DeploymentManager:
         if not hw.gpus:
             return []
         engine = spec.model.engine
-        if engine == "ollama" or spec.interface == "comfyui":
+        if engine == "ollama" or spec.interface in ("comfyui", "sdwebui"):
             return [g.index for g in hw.gpus]
         pending: dict[int, int] = {}
         if not hw.fake:  # fake probes already count reservations as used VRAM
@@ -196,9 +196,9 @@ class DeploymentManager:
             hw = st.probe.snapshot()
             where = f"TPU ({len(hw.tpus)} chips)" if hw.accelerator == "tpu" and hw.tpus else f"GPUs {dep.gpus or 'none'}"
             self._log(dep, f"Deploying {dep.spec.model.id} with {dep.spec.model.engine} on {where}")
-            if dep.spec.interface == "comfyui":
+            if dep.spec.interface in ("comfyui", "sdwebui"):
                 await st.interfaces.start(dep, ctx)
-                dep.info["runtime"] = "comfyui"
+                dep.info["runtime"] = dep.spec.interface
             else:
                 backend, info = await registry.deploy(dep.spec, ctx, mock=st.mock)
                 dep.backend = backend

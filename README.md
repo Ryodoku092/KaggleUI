@@ -7,7 +7,7 @@
 - **模型分类：** 文本（LLM）、图像、视频、语音合成（TTS）、音频生成、语音识别（STT）、世界模型和 3D 模型。引擎可用性与目录发现分开显示。
 - **实时目录：** 来自 Hugging Face 和 Ollama，以及挂载在 `/kaggle/input` 下的模型。每个模型都会按*当前这台机器*的显存、内存和磁盘评估体积，并标注 **最佳适配**、**可运行**、**勉强** 或 **无法运行**，同时给出原因。可在 **全部模型** 与 **适合本机** 之间切换，按 **参数量从低到高** 或 **从高到低** 排序，并用 **加载更多** 浏览更深的结果。参数量排序以当前显示的变体为准，未知参数量排在最后。
 - **准确的上下文窗口：** 每个文本模型都会在目录列表中显示真实的最大上下文长度——从模型配置和 GGUF 元数据读取，并应用 RoPE 扩展——还提供 **上下文窗口** 筛选（≥ 8K … ≥ 1M）来缩小范围；上下文长度选择器也会提供直到该上限的数值（例如 Llama 3.x 为 131K、Qwen3 为 256K、Qwen2.5-1M 为 1.01M）。在工作台中，每个部署的 **最大 Token 数** 滑块最高可调到启动时的上下文长度。
-- **交互界面：** 内置工作台（Studio）、Gradio、Open WebUI（文本）或 ComfyUI（图像/视频）。
+- **交互界面：** 内置工作台（Studio）、Gradio、Open WebUI（文本）、ComfyUI（图像/视频）或 SD WebUI（Forge，图像）。
 - **界面密码锁**（自动生成、可开关）。控制面板始终需要管理员 Token。
 - **API：** 兼容 OpenAI、Anthropic 和 Ollama 的接口，均可单独开关，并支持 API Key。
 - **实时系统栏：** 每张 GPU 的显存占用、内存、磁盘以及本次会话剩余时间。
@@ -49,6 +49,26 @@ Cosmos 1.0 Video2World 和 Cosmos 3 Edge 需要起始图像。Cosmos 3 Edge 在�
 
 这三个原生适配器分别遵循 [腾讯官方 HunyuanWorld 代码](https://github.com/Tencent-Hunyuan/HunyuanWorld-1.0)、[WorldPlay 代码](https://github.com/Tencent-Hunyuan/HY-WorldPlay) 和 [HY-World 2.0 代码](https://github.com/Tencent-Hunyuan/HY-World-2.0)。本版本中它们**尚未在真实 GPU 上实际运行验证**。目录包含已知基础检查点的体积；辅助模型、CUDA 构建和中间场景导出还需要额外磁盘空间。
 
+
+### SD WebUI（Forge）界面
+
+本 fork 在图像模型的 **界面** 选项里新增了 **SD WebUI（Forge）**，界面和操作方式与 AUTOMATIC1111 Stable Diffusion WebUI 基本一致，适合习惯 SD WebUI 的用户；原来的 **ComfyUI** 选项保留，两者按部署二选一。
+
+使用方式：
+
+1. **新建部署**，选择图像模型（需是 Hugging Face 上包含单文件 `.safetensors` / `.ckpt` 检查点的仓库，例如 SD 1.5、SDXL）。
+2. 在 **界面 / UI** 中选择 **SD WebUI（Forge）**。
+3. 启动部署。首次启动会克隆 Forge、创建独立的 Python 3.11 虚拟环境并安装 PyTorch 等依赖，通常需要 **10～20 分钟**；进度和日志可在部署页面查看。
+4. 部署就绪后，在部署卡片或 **工作台** 点击 **打开 SD WebUI**，即可使用文生图、图生图、ControlNet、LoRA 等经典界面功能。
+
+注意事项：
+
+- 选择 SD WebUI 后会**替换内置 diffusers 引擎**，该部署不再提供 `/v1/images/generations` API；SD WebUI 自带的 API 已随 `--api` 启用，可通过界面中的 API 页面查看。
+- 仅支持单文件检查点。若模型仓库只有 diffusers 目录格式（没有单文件 `.safetensors`），会直接报错提示，请改用 ComfyUI 或内置工作台。
+- 模型文件会自动软链到 Forge 的 `models/Stable-diffusion/` 目录；LoRA、VAE、ControlNet 模型可在 SD WebUI 的模型目录中自行添加。
+- SD WebUI 与 ComfyUI 都会占用整机 GPU，同一时间只运行一个；切换时先停止另一个部署。
+- 首次安装依赖较慢且占用临时磁盘（约数 GB），重启 Kaggle 会话后临时环境会重置，需要重新安装。
+
 ### 下载自定义模型
 
 打开 **导入**（或 **模型 → 从 URL 导入**），粘贴以下任意一种地址：
@@ -81,7 +101,7 @@ VibeVoice TTS 会区分微软原始检查点格式与转换后的 `vibevoice/*-h
 3. 也可以在 Kaggle Dataset 中上传本仓库 Release 里的 `kaggleui-0.2.16-py3-none-any.whl`，然后添加为 Notebook 输入。推荐直接运行下面的单元格，自动下载汉化版 wheel 并安装：
 
    ```python
-   !pip install -q https://github.com/Ryodoku092/KaggleUI/releases/download/v0.2.16-zh.1/kaggleui-0.2.16-py3-none-any.whl
+   !pip install -q https://github.com/Ryodoku092/KaggleUI/releases/download/v0.2.16-zh.2/kaggleui-0.2.16-py3-none-any.whl
    import kaggleui
    kaggleui.launch()
    ```
@@ -213,13 +233,13 @@ print(client.messages.create(model="qwen3:8b", max_tokens=256, messages=[{"role"
 |---|---|
 | 文本 | Ollama（来自 Ollama 或任意 HF GGUF 仓库；可将大模型拆分到两张 T4）、vLLM（T4 上为实验性）、SGLang（另一款高速引擎，实验性，T4+）、Transformers。启动模型时可选择引擎 |
 | TPU 会话上的文本 | 使用 TPU 后端的 vLLM（实验性；单个模型分片到全部芯片） |
-| 图像 | Diffusers（SD 1.5/2/XL/3.5、带 4-bit + 卸载的 FLUX 等）或 ComfyUI |
+| 图像 | Diffusers（SD 1.5/2/XL/3.5、带 4-bit + 卸载的 FLUX 等）、ComfyUI 或 SD WebUI（Forge） |
 | 视频 | Diffusers（Wan 2.1/2.2、CogVideoX、LTX-Video 等），在 T4 上较慢 |
 | 语音合成 | Kokoro、Chatterbox、Transformers TTS |
 | 语音识别 | faster-whisper、Transformers ASR |
 | 世界模型 | Oasis、Matrix-Game、LingBot、Cosmos、HunyuanWorld 1.0、HY-WorldPlay 5B 和 HY-World 2.0。部分生成视频；腾讯场景引擎导出 3D 资源。部署前请确认模型的 GPU 要求 |
 
-体积较大或可能冲突的环境（vLLM、SGLang、Open WebUI、Chatterbox）会安装到独立的 `uv` 环境中，因此不会破坏 Kaggle 预装的 PyTorch。权重存放在临时磁盘，而不是 `/kaggle/working`。
+体积较大或可能冲突的环境（vLLM、SGLang、Open WebUI、Chatterbox、SD WebUI）会安装到独立的 `uv` 环境中，因此不会破坏 Kaggle 预装的 PyTorch。权重存放在临时磁盘，而不是 `/kaggle/working`。
 
 ## 本地开发（无需 GPU）
 
