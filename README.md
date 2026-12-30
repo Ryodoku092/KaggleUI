@@ -101,7 +101,7 @@ VibeVoice TTS 会区分微软原始检查点格式与转换后的 `vibevoice/*-h
 3. 也可以在 Kaggle Dataset 中上传本仓库 Release 里的 `kaggleui-0.2.16-py3-none-any.whl`，然后添加为 Notebook 输入。推荐直接运行下面的单元格，自动下载汉化版 wheel 并安装：
 
    ```python
-   !pip install -q https://github.com/Ryodoku092/KaggleUI/releases/download/v0.2.16-zh.3/kaggleui-0.2.16-py3-none-any.whl
+   !pip install -q https://github.com/Ryodoku092/KaggleUI/releases/download/v0.2.16-zh.4/kaggleui-0.2.16-py3-none-any.whl
    import kaggleui
    kaggleui.launch()
    ```

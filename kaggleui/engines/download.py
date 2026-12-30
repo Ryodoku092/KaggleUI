@@ -46,8 +46,14 @@ async def hf_download(ctx: EngineContext, repo_id: str, allow_patterns: list[str
 
     # A thread keeps downloading after its asyncio task is cancelled and blocks
     # Python's executor shutdown. A supervised child can be stopped immediately.
-    with tempfile.TemporaryDirectory(prefix=f"kui-download-{ctx.dep_id}-") as work:
-        result_file = Path(work) / "result.json"
+    # Keep the scratch dir inside KaggleUI's own cache instead of /tmp, and treat
+    # cleanup as best-effort: some Kaggle runtimes remount /tmp read-only and
+    # TemporaryDirectory.__exit__ would otherwise mask a successful download.
+    work_root = ctx.paths.cache / "downloads"
+    work_root.mkdir(parents=True, exist_ok=True)
+    work = Path(tempfile.mkdtemp(prefix=f"kui-download-{ctx.dep_id}-", dir=work_root))
+    try:
+        result_file = work / "result.json"
         spec = {"repo_id": repo_id, "allow_patterns": allow_patterns, "revision": revision}
         if convert:
             spec.update(convert=convert, out=str(out_dir))
@@ -85,6 +91,11 @@ async def hf_download(ctx: EngineContext, repo_id: str, allow_patterns: list[str
                 raise DeployError(f"在 Hugging Face 上找不到模型 {repo_id}")
             raise DeployError(f"下载失败：{name}：{message}")
         path = result["path"]
+    finally:
+        try:
+            shutil.rmtree(work, ignore_errors=True)
+        except Exception:
+            pass
     ctx.progress("downloading", 1.0, f"已下载 {repo_id}")
     return path
 
